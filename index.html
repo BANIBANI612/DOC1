@@ -1,0 +1,2762 @@
+<!-- 82849f58a4feb0292621caa179672371.jpg -->
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_SHADER_START:ANIMATION_3 class="fixed inset-0 w-full h-full" -->
+<div class="fixed inset-0 w-full h-full" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_3" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_3');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+varying vec2 v_texCoord;
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 mouse = u_mouse / u_resolution;
+    
+    // Create a flowing, liquid-like gradient background
+    float strength = 0.5 + 0.5 * sin(u_time * 0.5 + uv.x * 3.0 + uv.y * 2.0);
+    vec3 color1 = vec3(0.0, 0.05, 0.1); // Deep obsidian
+    vec3 color2 = vec3(0.0, 0.9, 1.0);  // Electric cyan
+    
+    // Liquid movement math
+    float noise = sin(uv.x * 10.0 + u_time) * cos(uv.y * 10.0 + u_time);
+    vec3 finalColor = mix(color1, color2, strength * 0.2 + noise * 0.05);
+    
+    // Add a subtle glow around the mouse
+    float dist = distance(uv, mouse);
+    finalColor += color2 * (0.1 / (dist + 0.5)) * 0.3;
+
+    gl_FragColor = vec4(finalColor, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_3 -->
+</body>
+</html>
+
+
+<!-- Design System -->
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+<!-- STITCH_THREEJS_START:ANIMATION_4 class="fixed inset-0 w-full h-full bg-transparent" -->
+<div class="fixed inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_4" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_4');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  const width = container.clientWidth || window.innerWidth;
+const height = container.clientHeight || window.innerHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+renderer.setSize(width, height);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+// Create a futuristic "Bio-Heart" or abstract medical core
+const geometry = new THREE.IcosahedronGeometry(2, 15);
+const material = new THREE.MeshPhongMaterial({
+    color: 0x00e5ff,
+    wireframe: true,
+    emissive: 0x00e5ff,
+    emissiveIntensity: 0.5,
+    transparent: true,
+    opacity: 0.8
+});
+
+const core = new THREE.Mesh(geometry, material);
+scene.add(core);
+
+// Inner pulsing core
+const innerGeo = new THREE.SphereGeometry(1, 32, 32);
+const innerMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0x00e5ff,
+    emissiveIntensity: 2.0,
+    metalness: 0.9,
+    roughness: 0.1
+});
+const innerCore = new THREE.Mesh(innerGeo, innerMat);
+scene.add(innerCore);
+
+// Lighting
+const ambientLight = new THREE.AmbientLight(0x404040);
+scene.add(ambientLight);
+const pointLight = new THREE.PointLight(0x00e5ff, 2, 100);
+pointLight.position.set(5, 5, 5);
+scene.add(pointLight);
+
+camera.position.z = 5;
+
+// Animation loop
+function animate() {
+    requestAnimationFrame(animate);
+    
+    const time = Date.now() * 0.001;
+    
+    core.rotation.y += 0.01;
+    core.rotation.x += 0.005;
+    
+    // Pulse effect
+    const pulse = 1.0 + Math.sin(time * 2.0) * 0.1;
+    innerCore.scale.set(pulse, pulse, pulse);
+    
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// Handle resize
+window.addEventListener('resize', () => {
+    const newWidth = container.clientWidth || window.innerWidth;
+    const newHeight = container.clientHeight || window.innerHeight;
+    camera.aspect = newWidth / newHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(newWidth, newHeight);
+});
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_4 -->
+</body>
+</html>
+
+
+<!-- Shader -->
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nuvica Excellence | L'Avenir de la Santé</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Inter:wght@300..600&amp;family=JetBrains+Mono:wght@400..700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<!-- Shared Components Logic & Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#3b494c",
+                        "primary-container": "#00e5ff",
+                        "surface-tint": "#006875",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#0b1c30",
+                        "surface-bright": "#f8f9ff",
+                        "on-secondary-fixed": "#161b2b",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#5d6274",
+                        "inverse-primary": "#00daf3",
+                        "secondary-container": "#dbdff4",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#c4c7c9",
+                        "primary": "#006875",
+                        "secondary-fixed-dim": "#c2c6db",
+                        "primary-fixed": "#9cf0ff",
+                        "on-tertiary-container": "#565a5b",
+                        "on-tertiary-fixed": "#191c1e",
+                        "tertiary-container": "#ced1d3",
+                        "on-primary": "#ffffff",
+                        "tertiary": "#5c5f61",
+                        "inverse-surface": "#213145",
+                        "secondary": "#595e70",
+                        "surface-dim": "#cbdbf5",
+                        "on-tertiary": "#ffffff",
+                        "surface-variant": "#d3e4fe",
+                        "secondary-fixed": "#dee1f7",
+                        "on-primary-fixed": "#001f24",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#e0e3e5",
+                        "surface-container": "#e5eeff",
+                        "surface-container-highest": "#d3e4fe",
+                        "outline-variant": "#bac9cc",
+                        "on-secondary-fixed-variant": "#414658",
+                        "surface-container-low": "#eff4ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-primary-container": "#00626e",
+                        "primary-fixed-dim": "#00daf3",
+                        "surface-container-high": "#dce9ff",
+                        "on-primary-fixed-variant": "#004f58",
+                        "on-tertiary-fixed-variant": "#444749",
+                        "background": "#f8f9ff",
+                        "outline": "#6b7a7d",
+                        "error": "#ba1a1a",
+                        "surface": "#f8f9ff",
+                        "on-background": "#0b1c30"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "card-padding": "32px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px",
+                        "gutter": "24px",
+                        "base": "8px",
+                        "section-gap": "120px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "display-lg": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "stat-lg": ["Space Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "stat-lg": ["48px", {"lineHeight": "1.0", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9ff; overflow-x: hidden; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .text-glow-primary { text-shadow: 0 0 15px rgba(0, 229, 255, 0.5); }
+        .button-glow:hover { box-shadow: 0 0 25px rgba(0, 229, 255, 0.4); }
+        .asymmetric-offset { transform: translateY(-40px); }
+        .stat-floating { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .scroll-reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .scroll-reveal.active { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-3 bg-white/10 backdrop-blur-xl rounded-full mt-6 mx-auto w-[90%] max-w-7xl border border-white/20 shadow-xl">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-primary-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary font-bold">medical_services</span>
+</div>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">Nuvica</span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-primary font-bold border-b-2 border-primary font-body-md text-body-md hover:bg-primary/5 transition-all px-2" href="#">Home</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">About</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">Departments</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">Doctors</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">Career</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="bg-primary text-on-primary font-label-caps text-label-caps px-6 py-3 rounded-full flex items-center gap-2 button-glow active:scale-95 transition-all">
+                Contact Us
+                <span class="material-symbols-outlined text-[18px]">arrow_outward</span>
+</button>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center pt-32 overflow-hidden px-margin-desktop">
+<!-- Animated Background -->
+<!-- STITCH_SHADER_START:ANIMATION_3 class="absolute inset-0 w-full h-full opacity-40 z-0" -->
+<div class="absolute inset-0 w-full h-full opacity-40 z-0" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_3" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_3');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+varying vec2 v_texCoord;
+
+void main() {
+    vec2 uv = v_texCoord;
+    vec2 mouse = u_mouse / u_resolution;
+    
+    // Create a flowing, liquid-like gradient background
+    float strength = 0.5 + 0.5 * sin(u_time * 0.5 + uv.x * 3.0 + uv.y * 2.0);
+    vec3 color1 = vec3(0.0, 0.05, 0.1); // Deep obsidian
+    vec3 color2 = vec3(0.0, 0.9, 1.0);  // Electric cyan
+    
+    // Liquid movement math
+    float noise = sin(uv.x * 10.0 + u_time) * cos(uv.y * 10.0 + u_time);
+    vec3 finalColor = mix(color1, color2, strength * 0.2 + noise * 0.05);
+    
+    // Add a subtle glow around the mouse
+    float dist = distance(uv, mouse);
+    finalColor += color2 * (0.1 / (dist + 0.5)) * 0.3;
+
+    gl_FragColor = vec4(finalColor, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_3 -->
+<div class="container mx-auto grid grid-cols-1 lg:grid-cols-2 items-center gap-16 relative z-10">
+<div class="flex flex-col gap-6">
+<div class="inline-flex items-center gap-2 px-4 py-1 rounded-full glass-card border-primary/20 w-fit">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase">Clinique du Futur 2026</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface leading-[1.1]">
+                        L'Avenir de la Santé, <span class="text-primary-container text-glow-primary">Aujourd'hui</span>
+</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-lg">
+                        Excellence Médicale Nuvica combine l'expertise clinique tunisienne avec la technologie 3D de pointe pour des diagnostics d'une précision inégalée.
+                    </p>
+<div class="flex flex-wrap gap-4 mt-4">
+<button class="bg-on-surface text-primary-container font-label-caps text-label-caps px-10 py-5 rounded-full flex items-center gap-4 button-glow hover:bg-primary transition-all">
+                            EXPLORER PLUS
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<div class="flex items-center gap-4 glass-card px-6 py-2 rounded-full">
+<span class="material-symbols-outlined text-primary">play_circle</span>
+<span class="font-label-caps text-label-caps">Voir l'innovation</span>
+</div>
+</div>
+</div>
+<div class="relative h-[600px] flex items-center justify-center">
+<!-- STITCH_THREEJS_START:ANIMATION_4 class="w-full h-full" -->
+<div class="w-full h-full" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_4" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_4');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  const width = container.clientWidth || window.innerWidth;
+const height = container.clientHeight || window.innerHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+renderer.setSize(width, height);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+// Create a futuristic "Bio-Heart" or abstract medical core
+const geometry = new THREE.IcosahedronGeometry(2, 15);
+const material = new THREE.MeshPhongMaterial({
+    color: 0x00e5ff,
+    wireframe: true,
+    emissive: 0x00e5ff,
+    emissiveIntensity: 0.5,
+    transparent: true,
+    opacity: 0.8
+});
+
+const core = new THREE.Mesh(geometry, material);
+scene.add(core);
+
+// Inner pulsing core
+const innerGeo = new THREE.SphereGeometry(1, 32, 32);
+const innerMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    emissive: 0x00e5ff,
+    emissiveIntensity: 2.0,
+    metalness: 0.9,
+    roughness: 0.1
+});
+const innerCore = new THREE.Mesh(innerGeo, innerMat);
+scene.add(innerCore);
+
+// Lighting
+const ambientLight = new THREE.AmbientLight(0x404040);
+scene.add(ambientLight);
+const pointLight = new THREE.PointLight(0x00e5ff, 2, 100);
+pointLight.position.set(5, 5, 5);
+scene.add(pointLight);
+
+camera.position.z = 5;
+
+// Animation loop
+function animate() {
+    requestAnimationFrame(animate);
+    
+    const time = Date.now() * 0.001;
+    
+    core.rotation.y += 0.01;
+    core.rotation.x += 0.005;
+    
+    // Pulse effect
+    const pulse = 1.0 + Math.sin(time * 2.0) * 0.1;
+    innerCore.scale.set(pulse, pulse, pulse);
+    
+    renderer.render(scene, camera);
+}
+
+animate();
+
+// Handle resize
+window.addEventListener('resize', () => {
+    const newWidth = container.clientWidth || window.innerWidth;
+    const newHeight = container.clientHeight || window.innerHeight;
+    camera.aspect = newWidth / newHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(newWidth, newHeight);
+});
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_4 -->
+<!-- Floating Overlays inspired by Reference -->
+<div class="absolute top-10 right-0 glass-card p-6 rounded-2xl stat-floating">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container">
+<img alt="Médecin Chef" data-alt="A professional close-up of a female Tunisian doctor with a warm smile, wearing a pristine white laboratory coat and a subtle stethoscope. The lighting is soft and high-key, emphasizing a clean clinical environment with a backdrop of blurred medical equipment in tones of surgical white and electric cyan. Her expression conveys confidence, expertise, and a reassuring bedside manner." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuzGcnlXgfx7i5YHkVqQ0lUDKZfUvmTlYDkZduuwxMzY1VWzbYIAKpEkH35WC65SdWhOIqI-iLf4l-KvEGqYV1TlIR0AVSM7hnCRMF38RPQi9mFPC4LhDipEhqBF6ox8Z9aGzVdtV6K4wI9a6nQZIH8S2gRUsjA6WyhJEX_qIOrly4VnS_pYqy0SglvbpAUTeYbr_3A7POUs__XzwESzOnza_l1x9kOp5nflOAS6M30XrTcl3b1FasFvo_j6vVIwFjJnHti4TrFbk"/>
+</div>
+<div>
+<p class="font-label-caps text-[10px] text-primary">Directrice Médicale</p>
+<p class="font-headline-lg text-body-md font-bold">Dr. Ines Ben Ali</p>
+</div>
+</div>
+</div>
+<div class="absolute bottom-10 left-0 glass-card p-4 rounded-xl border-l-4 border-primary-container stat-floating" style="animation-delay: 1s;">
+<span class="font-stat-lg text-stat-lg block">22+</span>
+<span class="font-label-caps text-[10px] uppercase text-on-surface-variant">Ans d'Excellence</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Stats Grid (Inspired by Reference) -->
+<section class="py-20 bg-surface-container-low px-margin-desktop">
+<div class="container mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">$250M</h3>
+<p class="font-body-md text-on-surface-variant">Financement Santé</p>
+</div>
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">20M+</h3>
+<p class="font-body-md text-on-surface-variant">Patients Servis</p>
+</div>
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">95%</h3>
+<p class="font-body-md text-on-surface-variant">Taux de Satisfaction</p>
+</div>
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">200+</h3>
+<p class="font-body-md text-on-surface-variant">Experts Médicaux</p>
+</div>
+</div>
+</section>
+<!-- Nos Spécialités Section -->
+<section class="py-section-gap px-margin-desktop relative">
+<div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-gutter">
+<div class="max-w-2xl">
+<span class="font-label-caps text-label-caps text-primary tracking-widest block mb-4 uppercase">Spécialisations</span>
+<h2 class="font-headline-lg text-headline-lg mb-6">Expertise Multidisciplinaire en Haute Résolution</h2>
+</div>
+<button class="bg-surface-container-highest px-8 py-4 rounded-full font-label-caps text-label-caps hover:bg-primary-container transition-all mb-4">TOUTES LES UNITÉS</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Cardiology -->
+<div class="glass-card p-10 rounded-[32px] group hover:bg-primary/5 transition-all cursor-pointer border border-transparent hover:border-primary/20">
+<div class="relative w-full aspect-square mb-8">
+<img alt="Anatomie Cardiaque" class="w-full h-full object-contain rounded-2xl" data-alt="A futuristic 3D digital visualization of a human heart, rendered in a translucent glassmorphic style with neon cyan veins. The heart glows softly against a dark surgical blue background, showing intricate physiological details and data streams flowing through it. The lighting is ethereal and precise, suggesting advanced cardiac diagnostic technology." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMGeFsvWLWoMbsX5WLgR0_42JodpkJBAnO0xAPHdJwY-oDpLYBM-tg3kXVXVSk8GbVsLncnF6L3gCHd0ZtLiJvTpGd9mOsk41u1KezhHSYUIIMCGuKPd6sApn8n_rSAqqQxtmrMLPwiyt7UNqicLkehGK5yA4UiTnr4FN_z3C--pk8nvH5_xw-syQMUoXeKx5VrUNqUY0r9vZqbeWrfB9DPM2hgRPBI6PyLGuGapAxabbiXC4KoVVc9ND7RzkT-vCdEsGy8faodrY"/>
+<div class="absolute top-4 right-4 bg-primary-container/20 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary">north_east</span>
+</div>
+</div>
+<h4 class="font-headline-lg text-[24px] mb-2">Cardiologie 3.0</h4>
+<p class="font-body-md text-on-surface-variant text-sm mb-6">Monitorage cardiaque en temps réel via capteurs bio-intégrés et imagerie holographique.</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-caps text-[10px] uppercase">Service Prioritaire</span>
+</div>
+</div>
+<!-- Neurology -->
+<div class="glass-card p-10 rounded-[32px] group hover:bg-primary/5 transition-all cursor-pointer border border-transparent hover:border-primary/20 asymmetric-offset">
+<div class="relative w-full aspect-square mb-8">
+<img alt="Neuro-imagerie" class="w-full h-full object-contain rounded-2xl" data-alt="A highly detailed 3D model of a human brain featuring glowing neural pathways in electric cyan and deep violet. The brain is presented as a floating digital object with translucent layers, surrounded by floating microscopic data points. The aesthetic is clean, medical, and futuristic, with a soft white glow illuminating the scene from above." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqJSBgAmN8N64KS3Q0Hx01K21Bx5UmOvkibmvUkMoS5uRYzDCqbMxshKiHmGdsuemV4E93vMkBx36rD_G45THzWFJj3FEAhq-xKyy6nQqnpBGKJxVE-lkv_E9qBSELIIzUo83EE2qjfILpBoyYpdT3N5TGRG0gRBaJWjEj70iySeU86szJx-MzEVOzXFtl1JMSI1zP-OE4l2yreo4PE8fWBt5pbvGjPu_y20d-nKItmztTMWOHovtdGrQ0J4KIIoa7s1pr_Jw1WBs"/>
+<div class="absolute top-4 right-4 bg-primary-container/20 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary">north_east</span>
+</div>
+</div>
+<h4 class="font-headline-lg text-[24px] mb-2">Neurologie Cognitive</h4>
+<p class="font-body-md text-on-surface-variant text-sm mb-6">Diagnostic neuronal assisté par IA pour une détection précoce des troubles neurologiques complexes.</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-caps text-[10px] uppercase">Unité de Recherche</span>
+</div>
+</div>
+<!-- Nephrology -->
+<div class="glass-card p-10 rounded-[32px] group hover:bg-primary/5 transition-all cursor-pointer border border-transparent hover:border-primary/20">
+<div class="relative w-full aspect-square mb-8">
+<img alt="Fonction Rénale" class="w-full h-full object-contain rounded-2xl" data-alt="A stylized medical 3D rendering of human kidneys, appearing like polished emerald glass with luminous liquid flowing through them. The organs are suspended in a minimalist, bright white space with subtle drop shadows and soft blue secondary lighting. Digital diagnostic overlays with thin lines and numeric readouts wrap around the models." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOpWUFPujZmXx6YD0fVaklrwV14-UDrORxsOHUBuXFxTG15BG7V3udifzJim6LOUb3ODdGvUJIOkPC0XrgxfiA0vu2uFibL-tIIdfIRTNF5sshoQ9wd2EuHIqC2BvbTp469ZNdyqsTsLFwV7WpSMAJIiBjOLQmxAaqSrAzKcs_xE6Y6VZvJf2YsBrWA5UXKUDjba2MVr0PjRHsaN4pH0I-YDkNqTRbL75JsrT4dw5po8t3CtvzuYkkMmLhaUnkPxFE_e5K9rLPAzk"/>
+<div class="absolute top-4 right-4 bg-primary-container/20 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-primary">north_east</span>
+</div>
+</div>
+<h4 class="font-headline-lg text-[24px] mb-2">Néphrologie Avancée</h4>
+<p class="font-body-md text-on-surface-variant text-sm mb-6">Traitements rénaux régénératifs et dialyse de nouvelle génération pour une vie sans compromis.</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-caps text-[10px] uppercase">Urgence 24/7</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Innovation 3D Section -->
+<section class="py-section-gap px-margin-desktop bg-on-surface text-surface-bright overflow-hidden relative">
+<div class="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+<div class="relative">
+<div class="absolute -top-20 -left-20 w-96 h-96 bg-primary-container/20 blur-[100px] rounded-full"></div>
+<img alt="Tech Médicale" class="rounded-[40px] shadow-2xl relative z-10 border border-white/10" data-alt="A professional medical lab technician interacting with a futuristic, holographic 3D display of human DNA strands. The setting is a darkened, high-tech Tunisian medical laboratory with glowing blue interfaces and sleek obsidian surfaces. Particles of light dance around the floating genetic model, creating a sense of wonder and advanced scientific discovery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhQjFVRY4HSBK0526RkcUbZlnQ5pVd25kGhYMdmp2k4L0Sc8B5z1Z2Fdbs-IMRFz0xknZP31UlDMsKa7wesfY3eJReOu_CWdGLyPoNbIPwdnioWFCYtRGg9bwfto7g9Wc07YFiNY7Go6NnB757cqihfTKR9IqwS4rxa3_H_lZH0fO0cqCAU8CRiy1aI6mv7hyaDtMHsPu-oEUMoCT041ZmwEkDkuK-wAni3e31ae7cg4mu6E10_2ex9_Vy0x7cevNAkxpVIvYsAXg"/>
+<div class="absolute -bottom-10 -right-10 bg-white p-8 rounded-3xl text-on-surface shadow-2xl z-20 max-w-xs">
+<span class="material-symbols-outlined text-primary text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">biotech</span>
+<h5 class="font-bold mb-2">Diagnostic 2026</h5>
+<p class="text-sm opacity-70">Précision moléculaire à 99.9% grâce à l'intégration de la robotique et de l'IA.</p>
+</div>
+</div>
+<div class="flex flex-col gap-8">
+<span class="font-label-caps text-label-caps text-primary-container tracking-[0.2em] uppercase">Technologie &amp; Innovation</span>
+<h2 class="font-headline-lg text-headline-lg leading-tight">Au-delà du Diagnostic Traditionnel</h2>
+<p class="font-body-md opacity-80 leading-relaxed">
+                        À Nuvica, nous utilisons des jumeaux numériques pour simuler les réponses aux traitements avant même la première administration. Cette médecine prédictive permet de réduire les risques et d'optimiser les résultats cliniques.
+                    </p>
+<ul class="flex flex-col gap-6">
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary-container mt-1">check_circle</span>
+<div>
+<h6 class="font-bold">Scanners Quantiques</h6>
+<p class="text-sm opacity-60">Résolution 100x supérieure aux IRM conventionnels.</p>
+</div>
+</li>
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary-container mt-1">check_circle</span>
+<div>
+<h6 class="font-bold">Bio-impression de Tissus</h6>
+<p class="text-sm opacity-60">Recherche avancée en régénération d'organes.</p>
+</div>
+</li>
+</ul>
+<button class="bg-primary-container text-primary font-bold font-label-caps py-4 px-10 rounded-full w-fit hover:scale-105 transition-transform">DÉCOUVRIR LE LABO</button>
+</div>
+</div>
+</section>
+<!-- Prendre Rendez-vous Section (Glassmorphism Form) -->
+<section class="py-section-gap px-margin-desktop bg-surface relative" id="booking">
+<div class="container mx-auto">
+<div class="glass-card rounded-[48px] overflow-hidden flex flex-col lg:flex-row shadow-2xl">
+<div class="lg:w-2/5 p-16 bg-primary text-on-primary flex flex-col justify-between">
+<div>
+<h2 class="font-headline-lg text-headline-lg mb-6">Planifiez Votre Visite</h2>
+<p class="font-body-md opacity-80">Notre système intelligent vous attribuera l'expert le plus qualifié pour vos besoins spécifiques.</p>
+</div>
+<div class="flex flex-col gap-6 mt-12">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined bg-white/10 p-3 rounded-full">call</span>
+<div>
+<p class="text-xs opacity-60">Contact Urgent</p>
+<p class="font-bold">+216 71 000 000</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined bg-white/10 p-3 rounded-full">location_on</span>
+<div>
+<p class="text-xs opacity-60">Localisation</p>
+<p class="font-bold">Berges du Lac, Tunis</p>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:w-3/5 p-16 bg-white/80">
+<form class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Nom Complet</label>
+<input class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all" placeholder="Ahmed Mansour" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Email</label>
+<input class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all" placeholder="contact@nuvica.tn" type="email"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Spécialité</label>
+<select class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all">
+<option>Cardiologie</option>
+<option>Neurologie</option>
+<option>Néphrologie</option>
+<option>Check-up Complet</option>
+</select>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Date Souhaitée</label>
+<input class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all" type="date"/>
+</div>
+<div class="md:col-span-2 flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Notes Médicales (Optionnel)</label>
+<textarea class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all resize-none" placeholder="Brève description de vos symptômes..." rows="3"></textarea>
+</div>
+<div class="md:col-span-2">
+<button class="w-full bg-on-surface text-primary-container font-bold font-label-caps py-5 rounded-2xl hover:bg-primary transition-all active:scale-95 shadow-lg" type="submit">CONFIRMER LE RENDEZ-VOUS</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-on-surface text-surface-bright w-full py-12 px-margin-desktop border-t border-white/5">
+<div class="container mx-auto flex flex-col md:flex-row justify-between items-start gap-gutter">
+<div class="max-w-md">
+<div class="flex items-center gap-2 mb-6">
+<div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary font-bold">medical_services</span>
+</div>
+<span class="font-headline-lg text-headline-lg text-surface-bright">Nuvica</span>
+</div>
+<p class="text-on-surface-variant mb-8">Pionnier de l'excellence médicale en Tunisie, redéfinissant les standards de soin par l'innovation technologique et l'empathie humaine.</p>
+</div>
+<div class="grid grid-cols-2 gap-12">
+<div class="flex flex-col gap-4">
+<p class="font-label-caps text-primary-container mb-2">INSTITUTION</p>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Patient Portal</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Tunisian Medical Board</a>
+</div>
+<div class="flex flex-col gap-4">
+<p class="font-label-caps text-primary-container mb-2">LÉGAL</p>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Terms of Service</a>
+</div>
+</div>
+</div>
+<div class="container mx-auto mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="text-on-surface-variant font-label-caps text-[10px]">© 2026 Nuvica Clinical Excellence. All Rights Reserved.</p>
+<div class="flex gap-6">
+<a class="text-on-surface-variant hover:text-primary-container" href="#"><span class="material-symbols-outlined">public</span></a>
+<a class="text-on-surface-variant hover:text-primary-container" href="#"><span class="material-symbols-outlined">mail</span></a>
+<a class="text-on-surface-variant hover:text-primary-container" href="#"><span class="material-symbols-outlined">call</span></a>
+</div>
+</div>
+</footer>
+<script>
+        // Simple Intersection Observer for scroll reveal animations
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section, .glass-card').forEach(el => {
+            el.classList.add('scroll-reveal');
+            observer.observe(el);
+        });
+
+        // Hover effects for the 3D models (organ cards)
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
+</body></html>
+
+<!-- Three.js -->
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nuvica | Excellence Médicale 2026</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-tertiary-fixed": "#191c1e",
+                "on-error-container": "#93000a",
+                "surface-container-highest": "#d3e4fe",
+                "on-secondary-fixed": "#161b2b",
+                "surface-container-low": "#eff4ff",
+                "secondary-fixed": "#dee1f7",
+                "on-primary-fixed-variant": "#004f58",
+                "surface-container-high": "#dce9ff",
+                "outline": "#6b7a7d",
+                "on-secondary-container": "#5d6274",
+                "surface-container": "#e5eeff",
+                "surface-bright": "#f8f9ff",
+                "inverse-on-surface": "#eaf1ff",
+                "on-tertiary-fixed-variant": "#444749",
+                "outline-variant": "#bac9cc",
+                "inverse-primary": "#00daf3",
+                "surface-dim": "#cbdbf5",
+                "on-error": "#ffffff",
+                "tertiary-fixed-dim": "#c4c7c9",
+                "on-tertiary": "#ffffff",
+                "error-container": "#ffdad6",
+                "background": "#f8f9ff",
+                "on-primary-fixed": "#001f24",
+                "on-primary": "#ffffff",
+                "inverse-surface": "#213145",
+                "primary-container": "#00e5ff",
+                "primary": "#006875",
+                "on-tertiary-container": "#565a5b",
+                "tertiary": "#5c5f61",
+                "surface-variant": "#d3e4fe",
+                "surface-tint": "#006875",
+                "primary-fixed": "#9cf0ff",
+                "tertiary-fixed": "#e0e3e5",
+                "primary-fixed-dim": "#00daf3",
+                "surface-container-lowest": "#ffffff",
+                "error": "#ba1a1a",
+                "surface": "#f8f9ff",
+                "on-background": "#0b1c30",
+                "secondary": "#595e70",
+                "secondary-fixed-dim": "#c2c6db",
+                "on-secondary-fixed-variant": "#414658",
+                "on-primary-container": "#00626e",
+                "on-surface": "#0b1c30",
+                "secondary-container": "#dbdff4",
+                "on-surface-variant": "#3b494c",
+                "tertiary-container": "#ced1d3",
+                "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "gutter": "24px",
+                "card-padding": "32px",
+                "margin-desktop": "80px",
+                "section-gap": "120px",
+                "base": "8px",
+                "margin-mobile": "20px"
+            },
+            "fontFamily": {
+                "display-lg": ["Space Grotesk"],
+                "label-caps": ["JetBrains Mono"],
+                "stat-lg": ["Space Grotesk"],
+                "headline-lg-mobile": ["Space Grotesk"],
+                "headline-lg": ["Space Grotesk"],
+                "body-md": ["Inter"]
+            },
+            "fontSize": {
+                "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                "stat-lg": ["48px", {"lineHeight": "1.0", "fontWeight": "700"}],
+                "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .obsidian-card {
+            background: #0b1c30;
+            border: 1px solid rgba(0, 229, 255, 0.1);
+        }
+        .cyan-glow {
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        body {
+            background-color: #f8f9ff;
+            color: #0b1c30;
+            overflow-x: hidden;
+        }
+        .mask-gradient {
+            mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="antialiased font-body-md text-body-md">
+<!-- Top Navigation Bar -->
+<nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 bg-white/10 dark:bg-on-surface/10 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-full mt-4 mx-4 shadow-xl">
+<div class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface">
+            Nuvica
+        </div>
+<div class="flex items-center gap-4">
+<button class="bg-primary text-white px-5 py-2 rounded-full font-bold text-sm transition-all active:scale-95 hover:bg-primary-container hover:text-on-primary-container shadow-lg shadow-primary/20">
+                Contact
+            </button>
+<button class="material-symbols-outlined text-on-surface-variant" id="mobile-menu-btn">menu</button>
+</div>
+</nav>
+<!-- Hero Section -->
+<section class="relative min-h-[795px] flex flex-col items-center justify-center pt-24 pb-12 px-6 overflow-hidden">
+<!-- Liquid Data Background Placeholder -->
+
+<div class="relative z-10 text-center flex flex-col items-center max-w-sm">
+<div class="bg-primary-container/20 text-on-primary-container px-4 py-1 rounded-full mb-6 border border-primary/20 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-caps text-label-caps uppercase">Innovation Clinique 2026</span>
+</div>
+<h1 class="font-display-lg text-[42px] leading-tight mb-4 tracking-tight">
+                L'Excellence <span class="text-primary italic">Augmentée</span>
+</h1>
+<p class="font-body-md text-on-surface-variant mb-8 px-2">
+                Fusionner la précision robotique et l'expertise humaine pour une santé sans compromis.
+            </p>
+<!-- 3D Bio-Heart Asset Placeholder -->
+<div class="relative w-full aspect-square max-w-[280px] mb-8 animate-float">
+
+<div class="absolute -bottom-4 left-1/2 -translate-x-1/2 glass-card rounded-2xl px-6 py-4 flex items-center gap-4 border border-primary/30 cyan-glow">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<div class="text-left">
+<div class="font-stat-lg text-[24px] leading-none text-on-surface">22+</div>
+<div class="font-label-caps text-[10px] text-on-surface-variant uppercase">Ans d'Excellence</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-4 w-full">
+<button class="bg-on-surface text-primary-container py-4 rounded-xl flex items-center justify-center gap-3 font-bold cyan-glow transition-transform active:scale-95 group">
+                    Prendre Rendez-vous
+                    <span class="material-symbols-outlined transition-transform group-hover:translate-x-1">arrow_forward</span>
+</button>
+<button class="glass-card py-4 rounded-xl font-bold text-on-surface border border-white/50 active:scale-95">
+                    Nos Départements
+                </button>
+</div>
+</div>
+</section>
+<!-- Expertise Section (Bento Grid Style) -->
+<section class="py-20 px-6 bg-surface-container-low">
+<div class="mb-12">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile mb-4">Expertise <br/><span class="text-primary">Multidisciplinaire</span></h2>
+<p class="text-on-surface-variant">Des protocoles avant-gardistes pour chaque pathologie complexe.</p>
+</div>
+<div class="grid grid-cols-1 gap-6">
+<!-- Cardiology Card -->
+<div class="obsidian-card p-8 rounded-3xl relative overflow-hidden group">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl group-hover:bg-primary/20 transition-all"></div>
+<div class="relative z-10">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-fixed-dim">monitor_heart</span>
+</div>
+<span class="font-label-caps text-label-caps text-primary-fixed-dim">Cardiologie 3.0</span>
+</div>
+<h3 class="font-headline-lg-mobile text-[24px] text-surface-bright mb-4">Diagnostic <br/>Prédictif</h3>
+<p class="text-on-surface-variant text-sm mb-6 opacity-80 leading-relaxed">Intelligence artificielle appliquée à l'imagerie cardiaque pour une détection ultra-précoce.</p>
+<div class="flex items-center gap-2 text-primary-container font-medium text-sm">
+                        Explorer le département <span class="material-symbols-outlined text-sm">north_east</span>
+</div>
+</div>
+</div>
+<!-- Neurology Card -->
+<div class="glass-card p-8 rounded-3xl relative overflow-hidden border-primary/10">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary">psychology</span>
+</div>
+<span class="font-label-caps text-label-caps text-secondary">Neurologie Cognitive</span>
+</div>
+<h3 class="font-headline-lg-mobile text-[24px] mb-4">Neural <br/>Interface</h3>
+<p class="text-on-surface-variant text-sm mb-6 leading-relaxed">Rééducation neuronale assistée par stimulation magnétique transcranienne de dernière génération.</p>
+<div class="flex items-center gap-2 text-primary font-medium text-sm">
+                    Détails cliniques <span class="material-symbols-outlined text-sm">north_east</span>
+</div>
+</div>
+<!-- Nephrology Card -->
+<div class="glass-card p-8 rounded-3xl bg-white/40 border-primary/5">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-10 h-10 rounded-lg bg-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary">water_drop</span>
+</div>
+<span class="font-label-caps text-label-caps text-tertiary">Néphrologie Avancée</span>
+</div>
+<h3 class="font-headline-lg-mobile text-[24px] mb-4">Hémodialyse <br/>Sélective</h3>
+<p class="text-on-surface-variant text-sm leading-relaxed">Systèmes de filtration biologique imitant parfaitement le rein humain naturel.</p>
+</div>
+</div>
+</section>
+<!-- DNA Section (Visionary Feature) -->
+<section class="relative py-24 px-6 bg-on-surface overflow-hidden">
+<div class="absolute inset-0 opacity-20 pointer-events-none">
+<!-- DNA Simulation Space -->
+<div class="w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-primary/30 via-transparent to-transparent"></div>
+</div>
+<div class="relative z-10 text-center">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile text-surface-bright mb-6">Au-delà du <br/><span class="text-primary-fixed-dim italic">Diagnostic Traditionnel</span></h2>
+<!-- 3D DNA Visual Placeholder -->
+<div class="w-full h-64 mb-8">
+
+</div>
+<p class="text-tertiary-fixed-dim mb-10 text-sm leading-relaxed max-w-xs mx-auto">
+                Nous intégrons le séquençage génomique haute résolution dans chaque parcours de soin pour une médecine 100% personnalisée.
+            </p>
+<div class="grid grid-cols-2 gap-4">
+<div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+<div class="font-stat-lg text-[32px] text-primary-fixed-dim">99.8%</div>
+<div class="font-label-caps text-[9px] text-tertiary-fixed uppercase">Précision Diagnostique</div>
+</div>
+<div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-center">
+<div class="font-stat-lg text-[32px] text-primary-fixed-dim">15min</div>
+<div class="font-label-caps text-[9px] text-tertiary-fixed uppercase">Temps d'Attente Moyen</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Booking Form Section -->
+<section class="py-20 px-6 bg-surface">
+<div class="glass-card p-8 rounded-[40px] shadow-2xl shadow-primary/5">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile mb-8 text-center">Planifiez votre <br/><span class="text-primary">Consultation</span></h2>
+<form class="space-y-6">
+<div>
+<label class="font-label-caps text-label-caps text-on-surface-variant mb-2 block">Nom Complet</label>
+<input class="w-full bg-surface-container border-none rounded-xl px-5 py-4 focus:ring-2 focus:ring-primary/30 focus:bg-white transition-all text-on-surface" placeholder="Dr. Jean Dupont" type="text"/>
+</div>
+<div>
+<label class="font-label-caps text-label-caps text-on-surface-variant mb-2 block">Département d'Intérêt</label>
+<select class="w-full bg-surface-container border-none rounded-xl px-5 py-4 focus:ring-2 focus:ring-primary/30 focus:bg-white transition-all text-on-surface appearance-none">
+<option>Cardiologie 3.0</option>
+<option>Neurologie Cognitive</option>
+<option>Génomique Appliquée</option>
+</select>
+</div>
+<div>
+<label class="font-label-caps text-label-caps text-on-surface-variant mb-2 block">Date Souhaitée</label>
+<input class="w-full bg-surface-container border-none rounded-xl px-5 py-4 focus:ring-2 focus:ring-primary/30 focus:bg-white transition-all text-on-surface" type="date"/>
+</div>
+<div class="pt-4">
+<button class="w-full bg-primary text-white py-5 rounded-2xl font-bold text-lg shadow-xl shadow-primary/20 active:scale-95 transition-all" type="submit">
+                        Confirmer la Demande
+                    </button>
+<p class="text-center text-[10px] text-on-surface-variant mt-4 opacity-60 px-4">
+                        Vos données sont sécurisées par cryptage biomédical de niveau militaire.
+                    </p>
+</div>
+</form>
+</div>
+</section>
+<!-- Map Section (Nuvica Location) -->
+<section class="h-80 w-full relative">
+<img class="w-full h-full object-cover grayscale" data-alt="A sophisticated digital map visualization of Tunis, Tunisia, rendered in a dark obsidian and cyan palette. The map features glowing arterial roads and geometric data overlays that suggest a high-tech clinical location. The lighting is low-key with vibrant electric cyan accents highlighting the medical center's position, maintaining a futuristic 2026 corporate aesthetic." data-location="Tunis, Tunisia" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDb0Qba6SkIZ8ST9p9-CNuY3qdmri3-ot-Mp3kjB-OyCu-7cZ7TmFSlxSaL4lCFW0usIdxfMU5ZDNAIti8AlwsRpM9rODZxQcbfdDfif98bY1AGB14n5uzpedGO0Aqo623d0QjQN-1Ipaut-SUQyTRMf3YeXD7CKJF0XUlbJWk-BnQXJoBpUmnwE8gNCOSTm6RxNLCcE-vt6OR19OzNaOhsXJ5ZZidmXy93ednAFgfoH0AMyiv2wwOXvP1Fb_vCSEK9XDTVV3WtTjE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+<div class="absolute bottom-10 left-6 glass-card p-4 rounded-2xl border-primary/20 cyan-glow">
+<div class="font-bold text-on-surface text-sm">Centre Nuvica Excellence</div>
+<div class="text-[10px] text-on-surface-variant">Rue du Futur, Les Berges du Lac, Tunis</div>
+</div>
+</section>
+<!-- Footer -->
+<footer class="bg-on-surface dark:bg-surface-container-lowest w-full py-12 px-6 flex flex-col md:flex-row justify-between items-center gap-gutter text-center md:text-left">
+<div class="font-headline-lg text-headline-lg text-surface-bright mb-8 md:mb-0">
+            Nuvica
+        </div>
+<div class="flex flex-wrap justify-center gap-6 mb-8 md:mb-0">
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors" href="#">Privacy Policy</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors" href="#">Terms of Service</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors" href="#">Patient Portal</a>
+<a class="text-on-surface-variant font-label-caps text-label-caps hover:text-primary-container transition-colors" href="#">Tunisian Medical Board</a>
+</div>
+<div class="text-on-surface-variant font-label-caps text-[10px] opacity-60">
+            © 2026 Nuvica Clinical Excellence. All Rights Reserved.
+        </div>
+</footer>
+<!-- Simple Interactivity for Mobile Menu -->
+<script>
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            // In a real app, this would toggle a mobile overlay
+            alert('Menu Nuvica: Accueil, À Propos, Départements, Docteurs, Carrière');
+        });
+
+        // Add subtle scroll reveal effect
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100');
+                    entry.target.classList.remove('opacity-0', 'translate-y-10');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.glass-card, .obsidian-card').forEach(el => {
+            el.classList.add('transition-all', 'duration-700', 'opacity-0', 'translate-y-10');
+            observer.observe(el);
+        });
+    </script>
+</body></html>
+
+<!-- Nuvica Excellence - 2026 Medical Experience -->
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Notre Équipe - Nuvica Clinical Excellence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Inter:wght@300..700&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "outline-variant": "#bac9cc",
+                    "tertiary-container": "#ced1d3",
+                    "on-tertiary-fixed": "#191c1e",
+                    "on-error-container": "#93000a",
+                    "error": "#ba1a1a",
+                    "primary-fixed": "#9cf0ff",
+                    "secondary-fixed-dim": "#c2c6db",
+                    "error-container": "#ffdad6",
+                    "on-primary-fixed": "#001f24",
+                    "secondary": "#595e70",
+                    "inverse-primary": "#00daf3",
+                    "background": "#f8f9ff",
+                    "surface-variant": "#d3e4fe",
+                    "primary": "#006875",
+                    "on-error": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "on-background": "#0b1c30",
+                    "on-secondary-fixed": "#161b2b",
+                    "on-secondary": "#ffffff",
+                    "on-surface-variant": "#3b494c",
+                    "surface-container-low": "#eff4ff",
+                    "primary-fixed-dim": "#00daf3",
+                    "inverse-on-surface": "#eaf1ff",
+                    "tertiary": "#5c5f61",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-fixed": "#dee1f7",
+                    "on-tertiary-fixed-variant": "#444749",
+                    "surface-tint": "#006875",
+                    "on-surface": "#0b1c30",
+                    "surface": "#f8f9ff",
+                    "on-secondary-fixed-variant": "#414658",
+                    "tertiary-fixed-dim": "#c4c7c9",
+                    "surface-container-highest": "#d3e4fe",
+                    "on-tertiary-container": "#565a5b",
+                    "on-primary-fixed-variant": "#004f58",
+                    "on-primary-container": "#00626e",
+                    "secondary-container": "#dbdff4",
+                    "inverse-surface": "#213145",
+                    "surface-container-high": "#dce9ff",
+                    "primary-container": "#00e5ff",
+                    "on-primary": "#ffffff",
+                    "surface-container": "#e5eeff",
+                    "outline": "#6b7a7d",
+                    "on-secondary-container": "#5d6274",
+                    "surface-bright": "#f8f9ff",
+                    "tertiary-fixed": "#e0e3e5",
+                    "surface-dim": "#cbdbf5"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "20px",
+                    "card-padding": "32px",
+                    "section-gap": "120px",
+                    "base": "8px",
+                    "margin-desktop": "80px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "stat-lg": ["Space Grotesk"],
+                    "label-caps": ["JetBrains Mono"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "headline-lg": ["Space Grotesk"],
+                    "display-lg": ["Space Grotesk"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "stat-lg": ["48px", {"lineHeight": "1.0", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #f8f9ff;
+            color: #0b1c30;
+            overflow-x: hidden;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glass-card:hover {
+            border-color: #00e5ff;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.15);
+            transform: translateY(-8px);
+        }
+
+        .neon-glow {
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .obsidian-btn {
+            background: #0b1c30;
+            color: #00e5ff;
+            transition: all 0.3s ease;
+        }
+
+        .obsidian-btn:hover {
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+            transform: scale(1.02);
+        }
+
+        .doctor-image-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 60%, rgba(11, 28, 48, 0.8));
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #00e5ff;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-3 bg-white/10 backdrop-blur-xl rounded-full mt-6 mx-auto w-[90%] max-w-7xl border border-white/20 shadow-xl">
+<div class="flex items-center gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">Nuvica</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-3 py-1 rounded-full" href="#">Home</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-3 py-1 rounded-full" href="#">About</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-3 py-1 rounded-full" href="#">Departments</a>
+<a class="text-primary font-bold border-b-2 border-primary font-body-md text-body-md px-3 py-1" href="#">Doctors</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-3 py-1 rounded-full" href="#">Career</a>
+</div>
+<button class="obsidian-btn flex items-center gap-2 px-6 py-2 rounded-full font-label-caps text-label-caps">
+            Contact Us
+            <span class="material-symbols-outlined text-sm">arrow_outward</span>
+</button>
+</nav>
+<main class="pt-32 pb-section-gap">
+<!-- Hero Section -->
+<section class="px-margin-desktop mb-24">
+<div class="relative w-full h-[70vh] rounded-[40px] overflow-hidden group">
+<img alt="Nuvica Medical Team" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOs-Sk4UzQLnx650j-9oq4c2FrWxwohq63BzZ9c0a2YOYUu9dIOLukco3nYREpO7rR9JMPH9H8zOH8-oZzGkNRIQwseko-4y0IzcuDzN_3xhNY0WC9tLqf7mYaMXVpw_GC_4fGDk0qtbnCG6_E2gqHW95sLUJdRhDAuIauL7VMn4_Rzq6YMaHeCKBQw9PfnWi_44f1njSCYHkYR8iV2K5rdWMnapbDupLB0l5wqgEahYo2J0Kk1B4crZcH7dnsPkA3aEdvZJ4WJqc"/>
+<div class="absolute inset-0 bg-gradient-to-r from-on-background/80 via-on-background/40 to-transparent flex flex-col justify-end p-12 md:p-24">
+<span class="font-label-caps text-label-caps text-primary-container mb-4 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+                        CENTRE MÉDICAL DU FUTUR
+                    </span>
+<h1 class="font-display-lg text-display-lg text-white max-w-2xl mb-6">Notre Équipe : L'Excellence au Service de votre Santé.</h1>
+<p class="text-surface-variant max-w-xl font-body-md text-lg leading-relaxed">
+                        Chez Nuvica, nous allions les technologies de diagnostic les plus avancées de 2026 à une approche profondément humaine, portée par les meilleurs spécialistes de Tunisie.
+                    </p>
+</div>
+</div>
+</section>
+<!-- Team Grid -->
+<section class="px-margin-desktop">
+<div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-gutter">
+<div class="max-w-2xl">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Experts en Innovation Médicale</h2>
+<p class="text-on-surface-variant">Nos médecins directeurs pilotent des départements équipés d'IA prédictive et de modélisation 3D pour une précision clinique inégalée.</p>
+</div>
+<div class="flex gap-4">
+<button class="w-12 h-12 rounded-full border border-outline flex items-center justify-center hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="w-12 h-12 rounded-full border border-outline flex items-center justify-center hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid Team -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+<!-- Doctor Card 1: Cardiology -->
+<div class="md:col-span-4 group">
+<div class="glass-card h-full rounded-[32px] overflow-hidden flex flex-col p-6">
+<div class="relative w-full aspect-square rounded-2xl overflow-hidden mb-6 doctor-image-container">
+<img class="w-full h-full object-cover" data-alt="Portrait of a sophisticated senior cardiologist in a high-tech medical environment. He wears a sleek white lab coat with integrated digital pulse displays on the sleeve. The lighting is soft and cinematic with subtle cyan highlights, reflecting a futuristic Tunisian clinic setting. He has a kind, confident expression, bridging technology and human care." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWtqK_SxTqpiTwn9_03gvbDzUBO7gGaInuyP5CnJHKq8BHe4bijJJ-Y1yyZVFcSomkyZKmAwnR6l4dUWQnqQEhQJbwRe0vozLlc8V1R-xCKceK6mybkUzPNLXviBMbiRHTp4wfbwucYW3Z2DoypkFMYzd8h6xEPqotkWDh05JWtYW88tC1GlCzNgSYFF97XPsTOJlRD30t2-qYuU4HxfuQ4JpJbF3KluoP2pJcJN5Dh4I3hemyqegBhOMZEk8yvhRiKMra3TNxU20"/>
+<div class="absolute bottom-4 left-4 z-10">
+<span class="bg-primary-container/20 backdrop-blur-md text-primary font-label-caps text-[10px] px-3 py-1 rounded-full border border-primary-container/30">
+                                    CARDIOLOGIE
+                                </span>
+</div>
+</div>
+<h3 class="font-headline-lg text-2xl text-on-surface mb-2">Dr. Anis Ben Salem</h3>
+<p class="text-on-surface-variant mb-6 text-sm">Spécialiste en cardiologie interventionnelle et modélisation cardiaque 3D.</p>
+<div class="mt-auto pt-6 border-t border-outline/10 flex justify-between items-center">
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-caps text-[10px] text-primary pt-1">PROFIL VÉRIFIÉ</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">add_circle</span>
+</div>
+</div>
+</div>
+<!-- Doctor Card 2: Neurology (Large) -->
+<div class="md:col-span-8 group">
+<div class="glass-card h-full rounded-[32px] overflow-hidden flex flex-col md:flex-row p-6">
+<div class="w-full md:w-1/2 relative rounded-2xl overflow-hidden doctor-image-container">
+<img class="w-full h-full object-cover" data-alt="Female senior neurologist standing in a futuristic laboratory filled with holographic brain scans floating in the air. She is wearing a modern surgical white coat with neon cyan accents. The background features deep obsidian walls with glowing data streams. Her gaze is visionary and professional, set within a luxurious medical facility in Tunis." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJs57MKwLb_GWfWluxIzrKXQIq5m4hjnoFvJkPieXDBGvaJ2AbxtShJc8fKy5lqkN248Q2ICs3tpim9DQMCoblbVPxlwxxuskm3uZGXUem4bb-ecsZ_F4ZfAk75YA9avIQkFdeYO5oWZ5yNrAXrcsEiLM2MsC4Dx6jjH83dJovkCtHdkssAb8C-zqK8byi_Pw01QlERt4SLdy07BEhTDnLJic1qurF5NIx1-XhGL3gj_9XcnaZQjJVoJjKd3vND_ojYvC4r2h7Hf0"/>
+<div class="absolute bottom-4 left-4 z-10">
+<span class="bg-primary-container/20 backdrop-blur-md text-primary font-label-caps text-[10px] px-3 py-1 rounded-full border border-primary-container/30">
+                                    NEUROLOGIE
+                                </span>
+</div>
+</div>
+<div class="w-full md:w-1/2 flex flex-col p-8">
+<h3 class="font-headline-lg text-3xl text-on-surface mb-4">Dr. Sarah Kallel</h3>
+<p class="text-on-surface-variant mb-8 leading-relaxed">Pionnière de la neuro-IA en Tunisie. Le Dr. Sarah Kallel dirige notre unité de diagnostic prédictif, utilisant des interfaces cerveau-machine pour traiter les pathologies neuro-dégénératives.</p>
+<div class="space-y-4 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-sm">school</span>
+</div>
+<span class="text-sm font-label-caps">PhD. Sorbonne Université</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-sm">precision_manufacturing</span>
+</div>
+<span class="text-sm font-label-caps">Expert en Robotique Médicale</span>
+</div>
+</div>
+<button class="obsidian-btn mt-auto w-fit px-8 py-3 rounded-full font-label-caps text-sm flex items-center gap-3">
+                                PRENDRE RENDEZ-VOUS
+                                <span class="material-symbols-outlined text-xs">calendar_today</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Doctor Card 3: Oncology -->
+<div class="md:col-span-4 group">
+<div class="glass-card h-full rounded-[32px] overflow-hidden flex flex-col p-6">
+<div class="relative w-full aspect-square rounded-2xl overflow-hidden mb-6 doctor-image-container">
+<img class="w-full h-full object-cover" data-alt="Portrait of a distinguished male oncologist in his late 50s. He is looking at a high-resolution 3D holographic display of a cellular structure. The aesthetic is clean, medical, and high-tech, featuring surgical white, obsidian blacks, and glowing electric cyan details. The atmosphere is one of focused expertise and clinical innovation." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGpDVoNsht6_FX_A_lJ5NJGgPpab4XM-Ux0OZuZS-Qfz_F2bWGcZKNGEX4a30Bkh66N4CQD3tCcRojTpXTxZArDJAClG1XoYotkABgp24QERzI053qXF7u-D5nsXPGb12NTejt2oRKVcSozitpE8IcKPxckSGjSleprcKXvs070XAvGEdNX_dMkZ83lhafZbCJ_I_xfywsI-KOJTfMphPhp9-ljl9VapV8MHOUtdRvTZzhH7tOxj0HQAsnKmHuTd65sbS4tk6gBlk"/>
+<div class="absolute bottom-4 left-4 z-10">
+<span class="bg-primary-container/20 backdrop-blur-md text-primary font-label-caps text-[10px] px-3 py-1 rounded-full border border-primary-container/30">
+                                    ONCOLOGIE
+                                </span>
+</div>
+</div>
+<h3 class="font-headline-lg text-2xl text-on-surface mb-2">Dr. Mehdi Hammami</h3>
+<p class="text-on-surface-variant mb-6 text-sm">Expert en thérapies ciblées et oncologie de précision par séquençage génomique.</p>
+<div class="mt-auto pt-6 border-t border-outline/10 flex justify-between items-center">
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-caps text-[10px] text-primary pt-1">PROFIL VÉRIFIÉ</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">add_circle</span>
+</div>
+</div>
+</div>
+<!-- Doctor Card 4: Radiology -->
+<div class="md:col-span-4 group">
+<div class="glass-card h-full rounded-[32px] overflow-hidden flex flex-col p-6">
+<div class="relative w-full aspect-square rounded-2xl overflow-hidden mb-6 doctor-image-container">
+<img class="w-full h-full object-cover" data-alt="Middle-aged male radiologist examining a glowing digital scan panel in a dimly lit, futuristic medical suite. His uniform is high-end medical wear with smart fabric integration. The room is dominated by glass surfaces and holographic projections of internal organs in vibrant cyan. Soft bokeh lights from the city of Tunis are visible through the large window." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnIWWYumOITYfyUZQBnBuSdhipnGwFyOfyIMo2r6RrrIne18PHZmg6WWkmjSUzYbqrfz0GeQGwdoOkbDUr6g8lcliC9S0Bk90WGpKtwfbBg2G_E5U606y_pnrvJzRUPJExgr-WNAmKGsYEvfp9PUYiN7P1Rn64z6ypSwrVhoKJVadaAsmmpuTIxtBM_ksF3iOxbrMjlPRe4SHN_LnbgqUglHpgKT3phnF2g6H265LXq9tr0pmG4HcK60xu0vxZ3wAJ2MYOcqjra8g"/>
+<div class="absolute bottom-4 left-4 z-10">
+<span class="bg-primary-container/20 backdrop-blur-md text-primary font-label-caps text-[10px] px-3 py-1 rounded-full border border-primary-container/30">
+                                    RADIOLOGIE
+                                </span>
+</div>
+</div>
+<h3 class="font-headline-lg text-2xl text-on-surface mb-2">Dr. Slim Trabelsi</h3>
+<p class="text-on-surface-variant mb-6 text-sm">Spécialiste en imagerie par résonance magnétique à ultra-haute résolution.</p>
+<div class="mt-auto pt-6 border-t border-outline/10 flex justify-between items-center">
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-caps text-[10px] text-primary pt-1">PROFIL VÉRIFIÉ</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">add_circle</span>
+</div>
+</div>
+</div>
+<!-- Doctor Card 5: Surgery -->
+<div class="md:col-span-4 group">
+<div class="glass-card h-full rounded-[32px] overflow-hidden flex flex-col p-6">
+<div class="relative w-full aspect-square rounded-2xl overflow-hidden mb-6 doctor-image-container">
+<img class="w-full h-full object-cover" data-alt="Younger professional female surgeon in a bright, modern surgical prep area. She is wearing sleek scrubs and holding a transparent tablet displaying patient vitals in glowing cyan. The clinic interior is ultra-minimalist with curved white walls and glass partitions. The lighting is sterile yet inviting, with a focus on clinical excellence and 2026 technology." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZBfcDbgP8R8JRIWwRX_buSRoNL0aNqCRXl9JhDoa5wwsKVd9BE8eaJIXiR-ohI8mTrgK68Fpxp_yS_546a5Dy6evV1P1Iu3RidMEfGsO1H60ScgI7AtPkIVG3J0IywwvP6I_AHprz5_4JYaErzW3-eMVRg97h4DiyfASacWAuAOHGjmCijym9M9-VNrvQbDST9spdPerMDcDqlYTdCbY3zueTigm3NM66Myfa7ZKWCyd5PrJtdcrGZt9GYHs9q-fu3PLOD7BNykk"/>
+<div class="absolute bottom-4 left-4 z-10">
+<span class="bg-primary-container/20 backdrop-blur-md text-primary font-label-caps text-[10px] px-3 py-1 rounded-full border border-primary-container/30">
+                                    CHIRURGIE
+                                </span>
+</div>
+</div>
+<h3 class="font-headline-lg text-2xl text-on-surface mb-2">Dr. Meriem Mansour</h3>
+<p class="text-on-surface-variant mb-6 text-sm">Chirurgie assistée par robotique et micro-interventions non-invasives.</p>
+<div class="mt-auto pt-6 border-t border-outline/10 flex justify-between items-center">
+<div class="flex gap-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-caps text-[10px] text-primary pt-1">PROFIL VÉRIFIÉ</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">add_circle</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Stats Section -->
+<section class="mt-section-gap px-margin-desktop bg-on-surface py-24 rounded-[60px] relative overflow-hidden">
+
+<div class="relative z-10 grid grid-cols-1 md:grid-cols-4 gap-12 text-center">
+<div>
+<span class="font-stat-lg text-stat-lg text-primary-container block mb-2">50+</span>
+<span class="font-label-caps text-surface-variant">SPÉCIALISTES</span>
+</div>
+<div>
+<span class="font-stat-lg text-stat-lg text-primary-container block mb-2">12k+</span>
+<span class="font-label-caps text-surface-variant">VIES TRANSFORMÉES</span>
+</div>
+<div>
+<span class="font-stat-lg text-stat-lg text-primary-container block mb-2">15</span>
+<span class="font-label-caps text-surface-variant">UNITÉS DE POINTE</span>
+</div>
+<div>
+<span class="font-stat-lg text-stat-lg text-primary-container block mb-2">0.1s</span>
+<span class="font-label-caps text-surface-variant">LATENCE DIAGNOSTIC</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-on-surface w-full py-12 px-margin-desktop border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-gutter">
+<div class="flex flex-col gap-4">
+<span class="font-headline-lg text-headline-lg text-surface-bright">Nuvica</span>
+<p class="font-label-caps text-on-surface-variant max-w-xs">Excellence Clinique 2026. L'avenir de la santé en Tunisie.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Terms of Service</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Patient Portal</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Tunisian Medical Board</a>
+</div>
+<div class="flex flex-col items-end gap-4">
+<span class="font-label-caps text-label-caps text-on-surface-variant">© 2026 Nuvica Clinical Excellence. All Rights Reserved.</span>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-surface-bright hover:bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-sm">share</span>
+</a>
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-surface-bright hover:bg-white/5 transition-all" href="#">
+<span class="material-symbols-outlined text-sm">mail</span>
+</a>
+</div>
+</div>
+</footer>
+<script>
+        // Micro-interactions
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Entrance animations
+        window.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.glass-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 100 * index);
+            });
+        });
+    </script>
+</body></html>
+
+<!-- Nuvica Excellence - Mobile Experience -->
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nuvica | Services &amp; Technologies d'Excellence</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "outline-variant": "#bac9cc",
+                    "tertiary-container": "#ced1d3",
+                    "on-tertiary-fixed": "#191c1e",
+                    "on-error-container": "#93000a",
+                    "error": "#ba1a1a",
+                    "primary-fixed": "#9cf0ff",
+                    "secondary-fixed-dim": "#c2c6db",
+                    "error-container": "#ffdad6",
+                    "on-primary-fixed": "#001f24",
+                    "secondary": "#595e70",
+                    "inverse-primary": "#00daf3",
+                    "background": "#f8f9ff",
+                    "surface-variant": "#d3e4fe",
+                    "primary": "#006875",
+                    "on-error": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "on-background": "#0b1c30",
+                    "on-secondary-fixed": "#161b2b",
+                    "on-secondary": "#ffffff",
+                    "on-surface-variant": "#3b494c",
+                    "surface-container-low": "#eff4ff",
+                    "primary-fixed-dim": "#00daf3",
+                    "inverse-on-surface": "#eaf1ff",
+                    "tertiary": "#5c5f61",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-fixed": "#dee1f7",
+                    "on-tertiary-fixed-variant": "#444749",
+                    "surface-tint": "#006875",
+                    "on-surface": "#0b1c30",
+                    "surface": "#f8f9ff",
+                    "on-secondary-fixed-variant": "#414658",
+                    "tertiary-fixed-dim": "#c4c7c9",
+                    "surface-container-highest": "#d3e4fe",
+                    "on-tertiary-container": "#565a5b",
+                    "on-primary-fixed-variant": "#004f58",
+                    "on-primary-container": "#00626e",
+                    "secondary-container": "#dbdff4",
+                    "inverse-surface": "#213145",
+                    "surface-container-high": "#dce9ff",
+                    "primary-container": "#00e5ff",
+                    "on-primary": "#ffffff",
+                    "surface-container": "#e5eeff",
+                    "outline": "#6b7a7d",
+                    "on-secondary-container": "#5d6274",
+                    "surface-bright": "#f8f9ff",
+                    "tertiary-fixed": "#e0e3e5",
+                    "surface-dim": "#cbdbf5"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "margin-mobile": "20px",
+                    "card-padding": "32px",
+                    "section-gap": "120px",
+                    "base": "8px",
+                    "margin-desktop": "80px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "stat-lg": ["Space Grotesk"],
+                    "label-caps": ["JetBrains Mono"],
+                    "headline-lg-mobile": ["Space Grotesk"],
+                    "headline-lg": ["Space Grotesk"],
+                    "display-lg": ["Space Grotesk"],
+                    "body-md": ["Inter"]
+            },
+            "fontSize": {
+                    "stat-lg": ["48px", {"lineHeight": "1.0", "fontWeight": "700"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                    "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 104, 117, 0.05);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .glow-cyan:hover {
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+        }
+        .asymmetric-shape {
+            clip-path: polygon(0% 0%, 100% 0%, 95% 100%, 5% 100%);
+        }
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        body {
+            background-color: #f8f9ff;
+            color: #0b1c30;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md">
+<!-- TopNavBar -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-3 rounded-full mt-6 mx-auto w-[90%] max-w-7xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">Nuvica</span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-all" href="#">Home</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-all" href="#">About</a>
+<a class="text-primary font-bold border-b-2 border-primary font-body-md text-body-md" href="#">Departments</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-all" href="#">Doctors</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:text-primary transition-all" href="#">Career</a>
+</nav>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full flex items-center gap-2 hover:bg-primary/90 transition-all active:scale-95 duration-150">
+            Contact Us
+            <span class="material-symbols-outlined">arrow_outward</span>
+</button>
+</header>
+<main class="pt-32">
+<!-- Hero Section with 3D Image -->
+<section class="relative min-h-[80vh] flex items-center px-margin-desktop overflow-hidden">
+<div class="absolute inset-0 z-0">
+
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter items-center z-10 w-full">
+<div class="flex flex-col gap-6 max-w-2xl">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 bg-primary-container rounded-full animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase tracking-widest">Écosystème Clinique 2026</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-background">
+                        Redéfinir le <span class="text-primary">Diagnostic</span> par la Précision
+                    </h1>
+<p class="text-on-surface-variant leading-relaxed text-lg">
+                        À Nuvica, nous fusionnons l'intelligence artificielle de pointe avec une expertise clinique inégalée pour offrir des soins prédictifs, personnalisés et profondément humains.
+                    </p>
+<div class="flex gap-4 pt-4">
+<button class="bg-inverse-surface text-primary-container px-8 py-4 rounded-xl flex items-center gap-3 glow-cyan transition-all">
+                            Découvrir nos Technologies
+                            <span class="material-symbols-outlined">analytics</span>
+</button>
+</div>
+</div>
+<div class="relative flex justify-center items-center">
+<div class="relative w-full aspect-square glass-card rounded-[40px] overflow-hidden group">
+<img alt="Diagnostic high-tech" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4IoAapVIeZ8jsYWS6Y_1YKCW-F1WdfcklRtHDu-JVswOSraMlSYQzZE9400IG2wamUp7vPHcKV6So5gVaW-SOVSqqQWroVz-jwBY0XKvzdNhVRs9K-Wbf_1Num5sGECNeJrnVDiLu8tGMHygJET6IeG0IicckCK5Q3tgKu4eGvklxo0WIz1xNO2U5Pp2Tydm5Nu9_OJnCwXNU4vmQ3RFkj2kVVTSl5CPLLJ1nFKkz3fGnJBwZKTwPdaBQsfv4VE5zOuWx38SsqLg"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/60 to-transparent"></div>
+<div class="absolute bottom-8 left-8 right-8">
+<div class="glass-card p-4 rounded-2xl flex items-center justify-between border-white/30">
+<div>
+<p class="font-label-caps text-label-caps text-white/70">STATUT SYSTÈME</p>
+<p class="font-bold text-white">Analyse Bio-Synthétique Live</p>
+</div>
+<div class="bg-primary-container/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-primary-container">pulse_alert</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Services Grid -->
+<section class="py-section-gap px-margin-desktop bg-surface-container-low">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16 flex flex-col items-center gap-4">
+<span class="font-label-caps text-label-caps text-primary">DÉPARTEMENTS DE POINTE</span>
+<h2 class="font-headline-lg text-headline-lg">L'excellence spécialisée</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Cardiology AI -->
+<div class="md:col-span-8 group relative overflow-hidden rounded-[32px] glass-card p-card-padding transition-all hover:-translate-y-2">
+<div class="flex flex-col md:flex-row gap-8 items-start">
+<div class="flex-1">
+<span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-bold mb-4 inline-block">CARDIO-IA</span>
+<h3 class="font-headline-lg text-headline-lg mb-4">Cardiologie Pilotée par l'IA</h3>
+<p class="text-on-surface-variant mb-6">Nos algorithmes de Deep Learning analysent les signaux cardiaques en temps réel, prédisant les anomalies avant même l'apparition des symptômes cliniques.</p>
+<ul class="space-y-3">
+<li class="flex items-center gap-3 text-sm">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                        Échocardiographie 4D assistée par IA
+                                    </li>
+<li class="flex items-center gap-3 text-sm">
+<span class="material-symbols-outlined text-primary text-lg">check_circle</span>
+                                        Monitoring à distance via biocapteurs
+                                    </li>
+</ul>
+</div>
+<div class="w-full md:w-1/3 aspect-square bg-surface-container rounded-2xl overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-definition 3D medical visualization of a human heart glowing with blue digital pulse lines in a dark clinical setting. The visualization is surrounded by floating data points and analytical charts, representing AI-driven cardiology. The aesthetic is clean, technological, and medical with a primary focus on cyan and deep navy tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN6Ci1l4RsopJDiQqDldsFHs16mkUvKOWSFpM7HpQBO074kepK6sf-yWtLlNtuTAiNRyY02DvooRpwAiLU3agQWIVa3z36jxyKh1c1mCrTZtz7yLFJiYuhU_DEFEQErgSbB1EPpRpXBQlKnVWX5aYStI1wH0dORAbbuCNdHvZmMaAi92Ef7sr5TZnfCi69vhUhGJA3kdLFv4WSQm3OBnFtUeYZWn2L23NbxULOA1Gni0f0GA10mLEf4ndoV1URxMyaLOCBvG1GSg0"/>
+</div>
+</div>
+</div>
+<!-- Robotic Surgery -->
+<div class="md:col-span-4 group relative overflow-hidden rounded-[32px] bg-on-surface p-card-padding text-surface-bright transition-all hover:-translate-y-2">
+<div class="h-full flex flex-col justify-between">
+<div>
+<span class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full text-xs font-bold mb-4 inline-block">PRECISION MAX</span>
+<h3 class="text-2xl font-bold mb-4">Chirurgie Robotique</h3>
+<p class="text-surface-variant/80 text-sm">Précision submillimétrique pour des interventions mini-invasives et une récupération accélérée.</p>
+</div>
+<div class="mt-8 flex justify-center">
+<span class="material-symbols-outlined text-7xl text-primary-container/20 group-hover:scale-110 transition-transform">precision_manufacturing</span>
+</div>
+</div>
+</div>
+<!-- Personalized Genomics -->
+<div class="md:col-span-4 group relative overflow-hidden rounded-[32px] glass-card p-card-padding transition-all hover:-translate-y-2">
+<span class="material-symbols-outlined text-primary text-4xl mb-4">dns</span>
+<h3 class="text-xl font-bold mb-3">Génomique Personnalisée</h3>
+<p class="text-on-surface-variant text-sm mb-6">Nous déchiffrons votre code génétique pour adapter vos traitements à votre profil biologique unique.</p>
+<div class="w-full h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary w-[75%]"></div>
+</div>
+</div>
+<!-- Radiologie -->
+<div class="md:col-span-8 group relative overflow-hidden rounded-[32px] glass-card p-card-padding transition-all hover:-translate-y-2">
+<div class="flex flex-col md:flex-row-reverse gap-8 items-center">
+<div class="flex-1">
+<h3 class="text-2xl font-bold mb-4">Imagerie Spectrale &amp; Moléculaire</h3>
+<p class="text-on-surface-variant text-sm">Visualisez l'invisible. Nos scanners nouvelle génération offrent une résolution tissulaire 10x supérieure aux standards actuels.</p>
+<div class="mt-6 flex gap-3">
+<div class="bg-white px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold">CT-SCAN 2026</div>
+<div class="bg-white px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold">MRI-SYNTH</div>
+</div>
+</div>
+<div class="w-full md:w-1/2 rounded-2xl overflow-hidden h-48">
+<img class="w-full h-full object-cover" data-alt="A futuristic medical imaging room with a patient inside an advanced MRI scanner that emits a soft blue and purple neon glow. The room is surgical white, extremely clean, and minimalist, with a large transparent display showing complex brain scans in high-detail 3D. The mood is calm, high-tech, and futuristic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbt902_x3ueazUu5X0k4z3PS-O70HaxELkHb3A2PFRItmsdhJDipUtbqbwaJa1fVzP3DTrypUzBh92XK9JAg6t4ZRqSAbfUpBPgYILMJp_pGHW6KjJtIwc1CJjVEKmgWqYYh1F8JEWa9JHsxBaqcTfrEsUpVdpZAtSg9wI3UeXMIHNiif4ZtW_-irwcqMWlzQTTb9NJhE-vsbpO7C1Ze-GaXRqce7GXSZ-YgAt9C3EN09fBYmNyqvmdBuxJFhutgndQ_ckNkhnQlw"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- The Patient Journey -->
+<section class="py-section-gap px-margin-desktop overflow-hidden">
+<div class="max-w-6xl mx-auto">
+<div class="flex flex-col md:flex-row items-end justify-between mb-16 gap-8">
+<div class="max-w-xl">
+<span class="font-label-caps text-label-caps text-primary">L'EXPÉRIENCE NUVICA</span>
+<h2 class="font-display-lg text-display-lg text-on-background mt-4">Votre voyage vers la santé optimale</h2>
+</div>
+<p class="text-on-surface-variant max-w-xs text-right hidden md:block">Un parcours fluide, transparent et assisté par la technologie à chaque étape.</p>
+</div>
+<div class="relative">
+<!-- Connector Line -->
+<div class="absolute top-1/2 left-0 w-full h-[2px] bg-gradient-to-r from-primary/10 via-primary to-primary/10 hidden md:block"></div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+<!-- Step 1 -->
+<div class="relative bg-white p-8 rounded-3xl border border-outline-variant/30 flex flex-col gap-6 z-10 transition-transform hover:scale-105">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xl">01</div>
+<div>
+<h4 class="font-bold text-lg mb-2">Pré-Screening Digital</h4>
+<p class="text-sm text-on-surface-variant">Analyse préliminaire via notre portail sécurisé pour orienter votre visite.</p>
+</div>
+<span class="material-symbols-outlined text-primary-container text-4xl opacity-40">app_shortcut</span>
+</div>
+<!-- Step 2 -->
+<div class="relative bg-white p-8 rounded-3xl border border-outline-variant/30 flex flex-col gap-6 z-10 transition-transform hover:scale-105">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xl">02</div>
+<div>
+<h4 class="font-bold text-lg mb-2">Diagnostic Unifié</h4>
+<p class="text-sm text-on-surface-variant">Examens haute fidélité regroupés pour une efficacité maximale dès l'arrivée.</p>
+</div>
+<span class="material-symbols-outlined text-primary-container text-4xl opacity-40">biotech</span>
+</div>
+<!-- Step 3 -->
+<div class="relative bg-white p-8 rounded-3xl border border-outline-variant/30 flex flex-col gap-6 z-10 transition-transform hover:scale-105">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xl">03</div>
+<div>
+<h4 class="font-bold text-lg mb-2">Thérapie de Précision</h4>
+<p class="text-sm text-on-surface-variant">Protocoles personnalisés basés sur vos données génétiques et biométriques.</p>
+</div>
+<span class="material-symbols-outlined text-primary-container text-4xl opacity-40">medication_liquid</span>
+</div>
+<!-- Step 4 -->
+<div class="relative bg-white p-8 rounded-3xl border border-outline-variant/30 flex flex-col gap-6 z-10 transition-transform hover:scale-105">
+<div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xl">04</div>
+<div>
+<h4 class="font-bold text-lg mb-2">Post-Cure Virtuelle</h4>
+<p class="text-sm text-on-surface-variant">Suivi continu intelligent pour garantir une réhabilitation pérenne.</p>
+</div>
+<span class="material-symbols-outlined text-primary-container text-4xl opacity-40">vital_signs</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="mb-section-gap px-margin-desktop">
+<div class="max-w-7xl mx-auto bg-primary rounded-[48px] p-16 relative overflow-hidden text-on-primary">
+<div class="absolute right-0 top-0 w-1/2 h-full opacity-20 pointer-events-none">
+
+</div>
+<div class="relative z-10 max-w-2xl">
+<h2 class="font-display-lg text-display-lg mb-6 leading-tight">Prenez une longueur d'avance sur votre santé.</h2>
+<p class="text-xl text-primary-fixed mb-10 opacity-90 leading-relaxed">
+                        Planifiez dès aujourd'hui votre bilan de santé assisté par l'IA et découvrez une nouvelle dimension du soin médical.
+                    </p>
+<div class="flex flex-wrap gap-4">
+<button class="bg-white text-primary px-8 py-4 rounded-xl font-bold flex items-center gap-3 hover:bg-primary-fixed transition-all active:scale-95">
+                            Réserver une Consultation
+                            <span class="material-symbols-outlined">event</span>
+</button>
+<button class="border border-white/30 text-white px-8 py-4 rounded-xl font-bold flex items-center gap-3 hover:bg-white/10 transition-all">
+                            Voir nos Rapports 2026
+                            <span class="material-symbols-outlined">description</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-12 px-margin-desktop bg-on-surface border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-gutter">
+<div class="flex flex-col gap-2">
+<span class="font-headline-lg text-headline-lg text-surface-bright">Nuvica</span>
+<p class="font-label-caps text-label-caps text-on-surface-variant opacity-60">Tunisian Medical Excellence Hub</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Terms of Service</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Patient Portal</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Tunisian Medical Board</a>
+</div>
+<p class="font-label-caps text-label-caps text-on-surface-variant text-center md:text-right">
+            © 2026 Nuvica Clinical Excellence. All Rights Reserved.
+        </p>
+</footer>
+<script>
+        // Micro-interactions and scroll reveals
+        document.addEventListener('DOMContentLoaded', () => {
+            const reveals = document.querySelectorAll('.scroll-reveal');
+            
+            const revealOnScroll = () => {
+                reveals.forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    if (rect.top < window.innerHeight * 0.85) {
+                        el.classList.add('visible');
+                    }
+                });
+            };
+
+            window.addEventListener('scroll', revealOnScroll);
+            revealOnScroll(); // Initial check
+
+            // Simple parallax for the hero image
+            window.addEventListener('mousemove', (e) => {
+                const amount = 20;
+                const x = (e.clientX / window.innerWidth - 0.5) * amount;
+                const y = (e.clientY / window.innerHeight - 0.5) * amount;
+                const heroImg = document.querySelector('img[src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4IoAapVIeZ8jsYWS6Y_1YKCW-F1WdfcklRtHDu-JVswOSraMlSYQzZE9400IG2wamUp7vPHcKV6So5gVaW-SOVSqqQWroVz-jwBY0XKvzdNhVRs9K-Wbf_1Num5sGECNeJrnVDiLu8tGMHygJET6IeG0IicckCK5Q3tgKu4eGvklxo0WIz1xNO2U5Pp2Tydm5Nu9_OJnCwXNU4vmQ3RFkj2kVVTSl5CPLLJ1nFKkz3fGnJBwZKTwPdaBQsfv4VE5zOuWx38SsqLg"]');
+                if (heroImg) {
+                    heroImg.style.transform = `scale(1.1) translate(${x}px, ${y}px)`;
+                }
+            });
+        });
+    </script>
+</body></html>
+
+<!-- Professional, high-end interior of a futuristic medical clinic in Tunis. Clean white surfaces, subtle electric cyan ambient lighting, advanced medical equipment integrated into the walls, large glass windows with a view of Les Berges du Lac. Realistic photography, cinematic lighting, 8k resolution. -->
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nuvica Excellence | L'Avenir de la Santé</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Inter:wght@300..600&amp;family=JetBrains+Mono:wght@400..700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Shared Components Logic & Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#3b494c",
+                        "primary-container": "#00e5ff",
+                        "surface-tint": "#006875",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#0b1c30",
+                        "surface-bright": "#f8f9ff",
+                        "on-secondary-fixed": "#161b2b",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#5d6274",
+                        "inverse-primary": "#00daf3",
+                        "secondary-container": "#dbdff4",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#c4c7c9",
+                        "primary": "#006875",
+                        "secondary-fixed-dim": "#c2c6db",
+                        "primary-fixed": "#9cf0ff",
+                        "on-tertiary-container": "#565a5b",
+                        "on-tertiary-fixed": "#191c1e",
+                        "tertiary-container": "#ced1d3",
+                        "on-primary": "#ffffff",
+                        "tertiary": "#5c5f61",
+                        "inverse-surface": "#213145",
+                        "secondary": "#595e70",
+                        "surface-dim": "#cbdbf5",
+                        "on-tertiary": "#ffffff",
+                        "surface-variant": "#d3e4fe",
+                        "secondary-fixed": "#dee1f7",
+                        "on-primary-fixed": "#001f24",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#e0e3e5",
+                        "surface-container": "#e5eeff",
+                        "surface-container-highest": "#d3e4fe",
+                        "outline-variant": "#bac9cc",
+                        "on-secondary-fixed-variant": "#414658",
+                        "surface-container-low": "#eff4ff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-primary-container": "#00626e",
+                        "primary-fixed-dim": "#00daf3",
+                        "surface-container-high": "#dce9ff",
+                        "on-primary-fixed-variant": "#004f58",
+                        "on-tertiary-fixed-variant": "#444749",
+                        "background": "#f8f9ff",
+                        "outline": "#6b7a7d",
+                        "error": "#ba1a1a",
+                        "surface": "#f8f9ff",
+                        "on-background": "#0b1c30"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "card-padding": "32px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px",
+                        "gutter": "24px",
+                        "base": "8px",
+                        "section-gap": "120px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "display-lg": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "stat-lg": ["Space Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "stat-lg": ["48px", {"lineHeight": "1.0", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9ff; overflow-x: hidden; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .text-glow-primary { text-shadow: 0 0 15px rgba(0, 229, 255, 0.5); }
+        .button-glow:hover { box-shadow: 0 0 25px rgba(0, 229, 255, 0.4); }
+        .asymmetric-offset { transform: translateY(-40px); }
+        .stat-floating { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .scroll-reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .scroll-reveal.active { opacity: 1; transform: translateY(0); }
+        .img-overlay-gradient {
+            background: linear-gradient(to top, rgba(11, 28, 48, 0.8), transparent);
+        }
+    </style>
+</head>
+<body class="text-on-surface">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-3 bg-white/40 backdrop-blur-xl rounded-full mt-6 mx-auto w-[90%] max-w-7xl border border-white/30 shadow-xl">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 bg-primary-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary font-bold">medical_services</span>
+</div>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">Nuvica</span>
+</div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-primary font-bold border-b-2 border-primary font-body-md text-body-md hover:bg-primary/5 transition-all px-2" href="#">Home</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">About</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">Departments</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">Doctors</a>
+<a class="text-on-surface-variant font-body-md text-body-md hover:bg-primary/5 hover:text-primary transition-all px-2" href="#">Career</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="bg-primary text-on-primary font-label-caps text-label-caps px-6 py-3 rounded-full flex items-center gap-2 button-glow active:scale-95 transition-all">
+                Contact Us
+                <span class="material-symbols-outlined text-[18px]">arrow_outward</span>
+</button>
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center pt-32 overflow-hidden px-margin-desktop">
+<!-- Background Photography -->
+<div class="absolute inset-0 z-0">
+<img alt="Nuvica Clinic Interior" class="w-full h-full object-cover brightness-[0.95]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChDmIPLMoAcVWUwngMXSdE9uVBTtPXsOagDCoan08kPByAn1XTxq8sDTdGc25qEnNLygw38Vq7g90v2kwgVAUi89ibM8EYSNFnLEDjVSCEIifUQQ7hm2XpF0puK1LtZ3lnMM_1pXJlDpRjQ7oxQtIUNhiXItAybLafgJFVr0WCBIutjKxaqW568MPQCaE4RBj8nvb91rnac174jt8cQl67w8BXDHivv4D4aC91BP5NFqU7owwjFOzGAQ3Im6VzctDtW_447MSqlVo"/>
+<div class="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent"></div>
+</div>
+<!-- Animated Background Shader (Overlayed) -->
+
+<div class="container mx-auto grid grid-cols-1 lg:grid-cols-2 items-center gap-16 relative z-10">
+<div class="flex flex-col gap-6">
+<div class="inline-flex items-center gap-2 px-4 py-1 rounded-full glass-card border-primary/20 w-fit">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-primary uppercase">Clinique du Futur 2026</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface leading-[1.1]">
+                        L'Avenir de la Santé, <span class="text-primary text-glow-primary">Aujourd'hui</span>
+</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-lg bg-white/30 backdrop-blur-sm p-4 rounded-xl">
+                        Excellence Médicale Nuvica combine l'expertise clinique tunisienne avec la technologie de pointe pour des diagnostics d'une précision inégalée dans un cadre luxueux aux Berges du Lac.
+                    </p>
+<div class="flex flex-wrap gap-4 mt-4">
+<button class="bg-on-surface text-primary-container font-label-caps text-label-caps px-10 py-5 rounded-full flex items-center gap-4 button-glow hover:bg-primary transition-all">
+                            EXPLORER PLUS
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<div class="flex items-center gap-4 glass-card px-6 py-2 rounded-full">
+<span class="material-symbols-outlined text-primary">play_circle</span>
+<span class="font-label-caps text-label-caps">Voir l'innovation</span>
+</div>
+</div>
+</div>
+<div class="relative h-[600px] flex items-center justify-center">
+<!-- Keeping the 3D core as requested -->
+
+<!-- Floating Overlays with real photography -->
+<div class="absolute top-10 right-0 glass-card p-6 rounded-2xl stat-floating shadow-2xl">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container border-2 border-primary/20">
+<img alt="Directrice Médicale" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuzGcnlXgfx7i5YHkVqQ0lUDKZfUvmTlYDkZduuwxMzY1VWzbYIAKpEkH35WC65SdWhOIqI-iLf4l-KvEGqYV1TlIR0AVSM7hnCRMF38RPQi9mFPC4LhDipEhqBF6ox8Z9aGzVdtV6K4wI9a6nQZIH8S2gRUsjA6WyhJEX_qIOrly4VnS_pYqy0SglvbpAUTeYbr_3A7POUs__XzwESzOnza_l1x9kOp5nflOAS6M30XrTcl3b1FasFvo_j6vVIwFjJnHti4TrFbk"/>
+</div>
+<div>
+<p class="font-label-caps text-[10px] text-primary">Directrice Médicale</p>
+<p class="font-headline-lg text-body-md font-bold">Dr. Ines Ben Ali</p>
+</div>
+</div>
+</div>
+<div class="absolute bottom-10 left-0 glass-card p-4 rounded-xl border-l-4 border-primary-container stat-floating shadow-2xl" style="animation-delay: 1s;">
+<span class="font-stat-lg text-stat-lg block">22+</span>
+<span class="font-label-caps text-[10px] uppercase text-on-surface-variant">Ans d'Excellence</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Stats Grid -->
+<section class="py-20 bg-surface-container-low px-margin-desktop">
+<div class="container mx-auto grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">$250M</h3>
+<p class="font-body-md text-on-surface-variant">Investissement</p>
+</div>
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">20M+</h3>
+<p class="font-body-md text-on-surface-variant">Données Analysées</p>
+</div>
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">95%</h3>
+<p class="font-body-md text-on-surface-variant">Taux de Guérison</p>
+</div>
+<div class="flex flex-col gap-2">
+<h3 class="font-stat-lg text-stat-lg text-primary">200+</h3>
+<p class="font-body-md text-on-surface-variant">Experts Médicaux</p>
+</div>
+</div>
+</section>
+<!-- Nos Spécialités Section -->
+<section class="py-section-gap px-margin-desktop relative bg-white">
+<div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-gutter">
+<div class="max-w-2xl">
+<span class="font-label-caps text-label-caps text-primary tracking-widest block mb-4 uppercase">Spécialisations</span>
+<h2 class="font-headline-lg text-headline-lg mb-6">Expertise Multidisciplinaire en Haute Résolution</h2>
+</div>
+<button class="bg-surface-container-highest px-8 py-4 rounded-full font-label-caps text-label-caps hover:bg-primary-container transition-all mb-4">TOUTES LES UNITÉS</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Cardiology -->
+<div class="glass-card overflow-hidden rounded-[32px] group hover:shadow-2xl transition-all cursor-pointer border border-outline-variant/30 flex flex-col">
+<div class="relative w-full aspect-[4/3] overflow-hidden">
+<img alt="Examen Cardiaque" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCavGbCgATADC-5OuwWERJ_Yj7mIklywqm19k1xZhi_FX73CPvG_B2X6yCHW3W0lZscFL4QS0psZQO6LywFT9M0Nixh9KqEXc3pwXqV73neb7oKn01s5zoLIJRcVAQHDTAPgYDZKm_szUpZTwcFxE8E7GgoEuNuPJRnWGTHsleEcmU21IHXQQbtjJtpcSjSzg3f5lPEkYmQjx_butpoHxTZsMYV-66bxJcQmsP03TQ2r5Su_7iwWvTN2grc61G-Q9vWcyOUG3-Aixc"/>
+<div class="absolute inset-0 img-overlay-gradient"></div>
+<div class="absolute top-4 right-4 bg-primary-container/20 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md">
+<span class="material-symbols-outlined text-primary">north_east</span>
+</div>
+</div>
+<div class="p-8 flex-grow">
+<h4 class="font-headline-lg text-[24px] mb-2">Cardiologie Avancée</h4>
+<p class="font-body-md text-on-surface-variant text-sm mb-6">Imagerie cardiaque haute définition et monitorage en temps réel pour une précision chirurgicale.</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-caps text-[10px] uppercase">Service de Pointe</span>
+</div>
+</div>
+</div>
+<!-- Neurology -->
+<div class="glass-card overflow-hidden rounded-[32px] group hover:shadow-2xl transition-all cursor-pointer border border-outline-variant/30 flex flex-col asymmetric-offset">
+<div class="relative w-full aspect-[4/3] overflow-hidden">
+<img alt="Neuro-diagnostic" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC4IoAapVIeZ8jsYWS6Y_1YKCW-F1WdfcklRtHDu-JVswOSraMlSYQzZE9400IG2wamUp7vPHcKV6So5gVaW-SOVSqqQWroVz-jwBY0XKvzdNhVRs9K-Wbf_1Num5sGECNeJrnVDiLu8tGMHygJET6IeG0IicckCK5Q3tgKu4eGvklxo0WIz1xNO2U5Pp2Tydm5Nu9_OJnCwXNU4vmQ3RFkj2kVVTSl5CPLLJ1nFKkz3fGnJBwZKTwPdaBQsfv4VE5zOuWx38SsqLg"/>
+<div class="absolute inset-0 img-overlay-gradient"></div>
+<div class="absolute top-4 right-4 bg-primary-container/20 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md">
+<span class="material-symbols-outlined text-primary">north_east</span>
+</div>
+</div>
+<div class="p-8 flex-grow">
+<h4 class="font-headline-lg text-[24px] mb-2">Neuro-IA Diagnostic</h4>
+<p class="font-body-md text-on-surface-variant text-sm mb-6">L'interface holographique alliée à l'expertise neurologique pour les cas les plus complexes.</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-caps text-[10px] uppercase">Unité Spécialisée</span>
+</div>
+</div>
+</div>
+<!-- Precision Medicine -->
+<div class="glass-card overflow-hidden rounded-[32px] group hover:shadow-2xl transition-all cursor-pointer border border-outline-variant/30 flex flex-col">
+<div class="relative w-full aspect-[4/3] overflow-hidden">
+<img alt="Médecine de Précision" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQtaxBLwnlKw-HkcCPXlZfq7TKrqjLBs38t04D_4UK713w5x3MYHGGe-VMCqMTO21DQ7L6y8DTepbnW8cLcGbud8VLqoYEL7EtwdvHD7U_gbXU2-9AoD_Fg9QxgtJsUCkpURhBTF_pi__epIeZrN4CDWADiAdhUN5oE1jojlq2aLmkaZDbVMKsDuhaf6VmmdOvy_9nkCY5JKP9BAUgC2Rn4BgIdLotEvQCpj9guHG13oWsZPTkhxa8Qp3GkE-Tj5QHlIlwN3ydjBw"/>
+<div class="absolute inset-0 img-overlay-gradient"></div>
+<div class="absolute top-4 right-4 bg-primary-container/20 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-md">
+<span class="material-symbols-outlined text-primary">north_east</span>
+</div>
+</div>
+<div class="p-8 flex-grow">
+<h4 class="font-headline-lg text-[24px] mb-2">Génomique &amp; Lab</h4>
+<p class="font-body-md text-on-surface-variant text-sm mb-6">Analyses biologiques de nouvelle génération pour des traitements personnalisés sur mesure.</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="font-label-caps text-[10px] uppercase">Urgence Lab 24/7</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Innovation 3D Section -->
+<section class="py-section-gap px-margin-desktop bg-on-surface text-surface-bright overflow-hidden relative">
+<div class="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+<div class="relative group">
+<div class="absolute -top-20 -left-20 w-96 h-96 bg-primary-container/10 blur-[100px] rounded-full"></div>
+<div class="rounded-[40px] overflow-hidden shadow-2xl relative z-10 border border-white/10">
+<img alt="Tech Médicale Réelle" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYs0m0EcGwXsmNQOf4Hkl63Jnw-0A1qQmOH01Rti2YWN4F1vvmNt1Cd-PVLlY8nieQ6_6ZaZAiLLVszS09drS4ERNFUp32IfzAOeksanO2Cf_HqyWJ222Lr4kKcDdWIxeZAE9anphyXskpbQUgn6EzlKbqEAqTE7WZwSSSABEbP3cN4PnuodtMbUtHYrI4egRQpYZAr6h7s3xxP8Egexywpa8L_fktJ2zs_CCH2wkTzJP9VLVXrQRzZ9P7n7BWnROromAWuJQr6BY"/>
+</div>
+<div class="absolute -bottom-10 -right-10 glass-card p-8 rounded-3xl text-on-surface shadow-2xl z-20 max-w-xs border border-white/40">
+<span class="material-symbols-outlined text-primary text-4xl mb-4" style="font-variation-settings: 'FILL' 1;">biotech</span>
+<h5 class="font-bold mb-2">Laboratoire National</h5>
+<p class="text-sm opacity-70">Des équipements de pointe certifiés ISO, au service de votre santé au quotidien.</p>
+</div>
+</div>
+<div class="flex flex-col gap-8">
+<span class="font-label-caps text-label-caps text-primary-container tracking-[0.2em] uppercase">Technologie &amp; Innovation</span>
+<h2 class="font-headline-lg text-headline-lg leading-tight">Au-delà du Diagnostic Traditionnel</h2>
+<p class="font-body-md opacity-80 leading-relaxed">
+                        À Nuvica, l'imagerie médicale devient une expérience immersive. Nos spécialistes utilisent la photographie haute fréquence et l'IA pour détecter des pathologies invisibles aux méthodes conventionnelles.
+                    </p>
+<ul class="flex flex-col gap-6">
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary-container mt-1">check_circle</span>
+<div>
+<h6 class="font-bold">Scanners Photoniques</h6>
+<p class="text-sm opacity-60">Une résolution microscopique pour un diagnostic précoce radical.</p>
+</div>
+</li>
+<li class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary-container mt-1">check_circle</span>
+<div>
+<h6 class="font-bold">Protocoles Standardisés</h6>
+<p class="text-sm opacity-60">Rigueur scientifique internationale appliquée à chaque patient.</p>
+</div>
+</li>
+</ul>
+<button class="bg-primary-container text-primary font-bold font-label-caps py-4 px-10 rounded-full w-fit hover:scale-105 transition-transform">DÉCOUVRIR LE LABO</button>
+</div>
+</div>
+</section>
+<!-- Prendre Rendez-vous Section -->
+<section class="py-section-gap px-margin-desktop bg-surface relative" id="booking">
+<div class="container mx-auto">
+<div class="glass-card rounded-[48px] overflow-hidden flex flex-col lg:flex-row shadow-2xl border-white/40">
+<div class="lg:w-2/5 p-16 bg-primary text-on-primary flex flex-col justify-between relative overflow-hidden">
+<div class="absolute inset-0 opacity-20">
+<img alt="Clinic background" class="w-full h-full object-cover grayscale brightness-150" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChDmIPLMoAcVWUwngMXSdE9uVBTtPXsOagDCoan08kPByAn1XTxq8sDTdGc25qEnNLygw38Vq7g90v2kwgVAUi89ibM8EYSNFnLEDjVSCEIifUQQ7hm2XpF0puK1LtZ3lnMM_1pXJlDpRjQ7oxQtIUNhiXItAybLafgJFVr0WCBIutjKxaqW568MPQCaE4RBj8nvb91rnac174jt8cQl67w8BXDHivv4D4aC91BP5NFqU7owwjFOzGAQ3Im6VzctDtW_447MSqlVo"/>
+</div>
+<div class="relative z-10">
+<h2 class="font-headline-lg text-headline-lg mb-6">Planifiez Votre Visite</h2>
+<p class="font-body-md opacity-80">Nos conseillers vous accueillent dans un cadre apaisant pour définir votre parcours de soins personnalisé.</p>
+</div>
+<div class="flex flex-col gap-6 mt-12 relative z-10">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined bg-white/10 p-3 rounded-full">call</span>
+<div>
+<p class="text-xs opacity-60">Contact Urgent</p>
+<p class="font-bold">+216 71 000 000</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined bg-white/10 p-3 rounded-full">location_on</span>
+<div>
+<p class="text-xs opacity-60">Localisation</p>
+<p class="font-bold">Berges du Lac, Tunis</p>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:w-3/5 p-16 bg-white/90 backdrop-blur-md">
+<form class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Nom Complet</label>
+<input class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all" placeholder="Ahmed Mansour" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Email</label>
+<input class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all" placeholder="contact@nuvica.tn" type="email"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Spécialité</label>
+<select class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all">
+<option>Cardiologie</option>
+<option>Neurologie</option>
+<option>Génomique</option>
+<option>Check-up Complet</option>
+</select>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Date Souhaitée</label>
+<input class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all" type="date"/>
+</div>
+<div class="md:col-span-2 flex flex-col gap-2">
+<label class="font-label-caps text-[10px] text-on-surface-variant uppercase">Notes Médicales (Optionnel)</label>
+<textarea class="bg-transparent border-b-2 border-outline-variant focus:border-primary outline-none py-3 px-1 transition-all resize-none" placeholder="Brève description de votre demande..." rows="3"></textarea>
+</div>
+<div class="md:col-span-2">
+<button class="w-full bg-on-surface text-primary-container font-bold font-label-caps py-5 rounded-2xl hover:bg-primary transition-all active:scale-95 shadow-lg" type="submit">CONFIRMER LE RENDEZ-VOUS</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-on-surface text-surface-bright w-full py-12 px-margin-desktop border-t border-white/5">
+<div class="container mx-auto flex flex-col md:flex-row justify-between items-start gap-gutter">
+<div class="max-w-md">
+<div class="flex items-center gap-2 mb-6">
+<div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-primary font-bold">medical_services</span>
+</div>
+<span class="font-headline-lg text-headline-lg text-surface-bright">Nuvica</span>
+</div>
+<p class="text-on-surface-variant mb-8">Pionnier de l'excellence médicale en Tunisie, redéfinissant les standards de soin par la fusion de la photographie clinique haute définition et de l'empathie humaine.</p>
+</div>
+<div class="grid grid-cols-2 gap-12">
+<div class="flex flex-col gap-4">
+<p class="font-label-caps text-primary-container mb-2">INSTITUTION</p>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Espace Patient</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Ordre des Médecins</a>
+</div>
+<div class="flex flex-col gap-4">
+<p class="font-label-caps text-primary-container mb-2">LÉGAL</p>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Confidentialité</a>
+<a class="text-on-surface-variant hover:text-primary-container transition-colors font-label-caps text-label-caps" href="#">Mentions Légales</a>
+</div>
+</div>
+</div>
+<div class="container mx-auto mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
+<p class="text-on-surface-variant font-label-caps text-[10px]">© 2026 Nuvica Clinical Excellence. Tunis, Tunisia.</p>
+<div class="flex gap-6">
+<a class="text-on-surface-variant hover:text-primary-container" href="#"><span class="material-symbols-outlined">public</span></a>
+<a class="text-on-surface-variant hover:text-primary-container" href="#"><span class="material-symbols-outlined">mail</span></a>
+<a class="text-on-surface-variant hover:text-primary-container" href="#"><span class="material-symbols-outlined">call</span></a>
+</div>
+</div>
+</footer>
+<script>
+        // Simple Intersection Observer for scroll reveal animations
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section, .glass-card').forEach(el => {
+            el.classList.add('scroll-reveal');
+            observer.observe(el);
+        });
+
+        // Hover effects for card depth
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
+</body></html>
+
+<!-- A group of diverse, professional doctors in a futuristic Tunisian medical center. They are wearing sleek, modern white lab coats with subtle tech integrations. Friendly expressions, standing in a bright, high-tech hallway. Realistic photography, professional portraits, high detail. -->
+<!DOCTYPE html>
+
+<html class="light" lang="fr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>À Propos | Nuvica - Excellence Clinique</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#bac9cc",
+                        "tertiary-container": "#ced1d3",
+                        "on-tertiary-fixed": "#191c1e",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "primary-fixed": "#9cf0ff",
+                        "secondary-fixed-dim": "#c2c6db",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#001f24",
+                        "secondary": "#595e70",
+                        "inverse-primary": "#00daf3",
+                        "background": "#f8f9ff",
+                        "surface-variant": "#d3e4fe",
+                        "primary": "#006875",
+                        "on-error": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-background": "#0b1c30",
+                        "on-secondary-fixed": "#161b2b",
+                        "on-secondary": "#ffffff",
+                        "on-surface-variant": "#3b494c",
+                        "surface-container-low": "#eff4ff",
+                        "primary-fixed-dim": "#00daf3",
+                        "inverse-on-surface": "#eaf1ff",
+                        "tertiary": "#5c5f61",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#dee1f7",
+                        "on-tertiary-fixed-variant": "#444749",
+                        "surface-tint": "#006875",
+                        "on-surface": "#0b1c30",
+                        "surface": "#f8f9ff",
+                        "on-secondary-fixed-variant": "#414658",
+                        "tertiary-fixed-dim": "#c4c7c9",
+                        "surface-container-highest": "#d3e4fe",
+                        "on-tertiary-container": "#565a5b",
+                        "on-primary-fixed-variant": "#004f58",
+                        "on-primary-container": "#00626e",
+                        "secondary-container": "#dbdff4",
+                        "inverse-surface": "#213145",
+                        "surface-container-high": "#dce9ff",
+                        "primary-container": "#00e5ff",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#e5eeff",
+                        "outline": "#6b7a7d",
+                        "on-secondary-container": "#5d6274",
+                        "surface-bright": "#f8f9ff",
+                        "tertiary-fixed": "#e0e3e5",
+                        "surface-dim": "#cbdbf5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "20px",
+                        "card-padding": "32px",
+                        "section-gap": "120px",
+                        "base": "8px",
+                        "margin-desktop": "80px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "stat-lg": ["Space Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Space Grotesk"],
+                        "headline-lg": ["Space Grotesk"],
+                        "display-lg": ["Space Grotesk"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "stat-lg": ["48px", {"lineHeight": "1.0", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+        }
+        .text-glow {
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+        }
+        body {
+            background-color: #f8f9ff;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-background">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-3 rounded-full mt-6 mx-auto w-[90%] max-w-7xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-xl">
+<div class="flex items-center gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">Nuvica</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Home</a>
+<a class="font-body-md text-body-md text-primary font-bold border-b-2 border-primary" href="#">About</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Departments</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Doctors</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-all" href="#">Career</a>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full flex items-center gap-2 hover:bg-on-primary-container transition-all active:scale-95 duration-150">
+<span class="font-body-md">Contact Us</span>
+<span class="material-symbols-outlined text-sm">arrow_outward</span>
+</button>
+</nav>
+<main class="pt-32 pb-section-gap">
+<!-- Hero Section: L'Architecture de Demain -->
+<section class="px-margin-desktop mb-section-gap">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter items-center">
+<div class="space-y-6">
+<span class="font-label-caps text-label-caps text-primary tracking-widest bg-primary-container/20 px-4 py-1 rounded-full">NOTRE VISION</span>
+<h1 class="font-display-lg text-display-lg text-on-surface leading-tight">
+                        L'Hôpital du Futur, <span class="text-primary italic">Aujourd'hui</span>.
+                    </h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+                        Nuvica n'est pas seulement une clinique ; c'est un écosystème de santé révolutionnaire niché au cœur de Tunis. Nous fusionnons l'intelligence artificielle, la robotique de pointe et l'empathie humaine pour redéfinir l'excellence médicale en Afrique du Nord.
+                    </p>
+<div class="flex gap-4 pt-4">
+<div class="flex flex-col">
+<span class="font-stat-lg text-stat-lg text-primary">2026</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Standard Horizon</span>
+</div>
+<div class="w-px h-16 bg-outline-variant mx-4"></div>
+<div class="flex flex-col">
+<span class="font-stat-lg text-stat-lg text-primary">98%</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Précision Diagnostique</span>
+</div>
+</div>
+</div>
+<div class="relative group">
+<div class="absolute -inset-4 bg-primary-container/10 blur-3xl rounded-full group-hover:bg-primary-container/20 transition-all duration-700"></div>
+<div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/20">
+<img alt="Interior view of Nuvica Clinic in Tunis" class="w-full h-[600px] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChDmIPLMoAcVWUwngMXSdE9uVBTtPXsOagDCoan08kPByAn1XTxq8sDTdGc25qEnNLygw38Vq7g90v2kwgVAUi89ibM8EYSNFnLEDjVSCEIifUQQ7hm2XpF0puK1LtZ3lnMM_1pXJlDpRjQ7oxQtIUNhiXItAybLafgJFVr0WCBIutjKxaqW568MPQCaE4RBj8nvb91rnac174jt8cQl67w8BXDHivv4D4aC91BP5NFqU7owwjFOzGAQ3Im6VzctDtW_447MSqlVo"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/40 to-transparent"></div>
+<div class="absolute bottom-8 left-8 glass-card p-6 rounded-2xl max-w-sm">
+<p class="font-body-md text-white italic">"Un espace conçu pour la guérison, où la lumière et la technologie ne font qu'un."</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Notre Engagement: Bento Grid -->
+<section class="px-margin-desktop mb-section-gap">
+<h2 class="font-headline-lg text-headline-lg text-center mb-16">Piliers de l'Excellence</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1 -->
+<div class="glass-card p-card-padding rounded-3xl col-span-1 md:col-span-2 flex flex-col justify-between hover:border-primary/40 transition-all">
+<div>
+<span class="material-symbols-outlined text-primary text-4xl mb-4">biotech</span>
+<h3 class="font-headline-lg text-headline-lg-mobile mb-4">Innovation Radicale</h3>
+<p class="font-body-md text-on-surface-variant max-w-md">Nous intégrons des protocoles de diagnostic assistés par IA permettant de détecter les pathologies à des stades infracliniques, garantissant ainsi une prise en charge préventive sans précédent.</p>
+</div>
+<div class="mt-8 flex gap-2">
+<span class="font-label-caps text-label-caps bg-on-surface text-surface px-3 py-1 rounded-md">BIOTECH</span>
+<span class="font-label-caps text-label-caps bg-on-surface text-surface px-3 py-1 rounded-md">AI-DRIVEN</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-on-surface text-surface-bright p-card-padding rounded-3xl flex flex-col justify-between">
+<div>
+<span class="material-symbols-outlined text-primary-container text-4xl mb-4">public</span>
+<h3 class="font-headline-lg text-headline-lg-mobile mb-4">Hub Régional</h3>
+<p class="font-body-md opacity-80">Situé au carrefour de l'Afrique et de la Méditerranée, Nuvica attire les meilleurs talents internationaux pour soigner une patientèle globale.</p>
+</div>
+<a class="flex items-center gap-2 text-primary-container font-label-caps mt-8 hover:gap-4 transition-all" href="#">
+                        EXPLORER L'IMPACT <span class="material-symbols-outlined">arrow_forward</span>
+</a>
+</div>
+<!-- Card 3 -->
+<div class="glass-card p-card-padding rounded-3xl flex flex-col items-center text-center justify-center space-y-4">
+<span class="material-symbols-outlined text-primary text-5xl">precision_manufacturing</span>
+<h3 class="font-headline-lg text-headline-lg-mobile">Chirurgie Robotique</h3>
+<p class="font-body-md text-on-surface-variant">Minimiser l'invasion, maximiser la récupération.</p>
+</div>
+<!-- Card 4 -->
+<div class="glass-card p-card-padding rounded-3xl col-span-1 md:col-span-2 relative overflow-hidden group">
+<div class="absolute right-0 top-0 w-1/3 h-full bg-primary/5 -skew-x-12 translate-x-1/2 group-hover:translate-x-1/3 transition-transform"></div>
+<div class="relative z-10">
+<h3 class="font-headline-lg text-headline-lg-mobile mb-4">L'Humain au Centre</h3>
+<p class="font-body-md text-on-surface-variant max-w-lg">Parce que la technologie n'est qu'un outil, nous avons conçu Nuvica comme un sanctuaire de sérénité. Chaque patient bénéficie d'un parcours personnalisé, d'une chambre intelligente et d'un accompagnement psychologique intégré.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Timeline of Innovation -->
+<section class="px-margin-desktop relative">
+<div class="absolute left-1/2 top-0 bottom-0 w-px bg-outline-variant hidden md:block"></div>
+<h2 class="font-headline-lg text-headline-lg text-center mb-24">Chronologie de l'Innovation</h2>
+<div class="space-y-24 relative">
+<!-- Milestone 1 -->
+<div class="flex flex-col md:flex-row items-center gap-gutter">
+<div class="md:w-1/2 md:text-right">
+<span class="font-stat-lg text-stat-lg text-primary opacity-20">2021</span>
+<h4 class="font-headline-lg text-headline-lg-mobile mb-2">Genèse du Projet</h4>
+<p class="font-body-md text-on-surface-variant">Conception architecturale du centre Nuvica par une équipe multidisciplinaire de médecins et de designers futuristes.</p>
+</div>
+<div class="w-4 h-4 rounded-full bg-primary ring-8 ring-primary/10 z-10 hidden md:block"></div>
+<div class="md:w-1/2"></div>
+</div>
+<!-- Milestone 2 -->
+<div class="flex flex-col md:flex-row-reverse items-center gap-gutter">
+<div class="md:w-1/2">
+<span class="font-stat-lg text-stat-lg text-primary opacity-20">2023</span>
+<h4 class="font-headline-lg text-headline-lg-mobile mb-2">Smart Infrastructure</h4>
+<p class="font-body-md text-on-surface-variant">Lancement de la construction intégrant les premiers réseaux neuronaux dédiés à la gestion hospitalière en Afrique.</p>
+</div>
+<div class="w-4 h-4 rounded-full bg-primary ring-8 ring-primary/10 z-10 hidden md:block"></div>
+<div class="md:w-1/2"></div>
+</div>
+<!-- Milestone 3 -->
+<div class="flex flex-col md:flex-row items-center gap-gutter">
+<div class="md:w-1/2 md:text-right">
+<span class="font-stat-lg text-stat-lg text-primary opacity-20">2025</span>
+<h4 class="font-headline-lg text-headline-lg-mobile mb-2">Inauguration</h4>
+<p class="font-body-md text-on-surface-variant">Ouverture officielle à Tunis et premier département de cardiologie assisté par IA opérationnel.</p>
+</div>
+<div class="w-4 h-4 rounded-full bg-primary ring-8 ring-primary/10 z-10 hidden md:block"></div>
+<div class="md:w-1/2"></div>
+</div>
+<!-- Milestone 4 -->
+<div class="flex flex-col md:flex-row-reverse items-center gap-gutter">
+<div class="md:w-1/2">
+<span class="font-stat-lg text-stat-lg text-primary opacity-20">2026+</span>
+<h4 class="font-headline-lg text-headline-lg-mobile mb-2">Le Futur Lumineux</h4>
+<p class="font-body-md text-on-surface-variant">Expansion régionale et standardisation de la télémédecine holographique pour les zones reculées.</p>
+</div>
+<div class="w-4 h-4 rounded-full bg-primary ring-8 ring-primary/10 z-10 hidden md:block"></div>
+<div class="md:w-1/2"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-12 px-margin-desktop bg-on-surface text-primary-container border-t border-white/5">
+<div class="flex flex-col md:flex-row justify-between items-center gap-gutter">
+<div class="flex flex-col items-center md:items-start gap-4">
+<span class="font-headline-lg text-headline-lg text-surface-bright">Nuvica</span>
+<p class="font-label-caps text-label-caps text-on-surface-variant">© 2026 Nuvica Clinical Excellence. All Rights Reserved.</p>
+</div>
+<div class="flex gap-8 flex-wrap justify-center">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Privacy Policy</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Terms of Service</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Patient Portal</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary-container transition-colors" href="#">Tunisian Medical Board</a>
+</div>
+</div>
+</footer>
+<!-- Interactive Atmospheric Effect (Micro-interaction) -->
+<script>
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            // Subtle parallax for some elements could go here
+            // For now, let's just log or apply a very light cursor glow if needed
+        });
+
+        // Simple Intersection Observer for reveal animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100', 'translate-y-0');
+                    entry.target.classList.remove('opacity-0', 'translate-y-10');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section > div').forEach(el => {
+            el.classList.add('transition-all', 'duration-1000', 'opacity-0', 'translate-y-10');
+            observer.observe(el);
+        });
+    </script>
+</body></html>
